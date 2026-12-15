@@ -5,9 +5,10 @@ import Observation
 /// The protocol is unofficial (from AndyCappDev's reverse-engineering gist).
 @Observable
 final class TourBox: NSObject {
-    private(set) var status = "Bluetooth を準備中…"
+    private(set) var status = String(localized: "Preparing Bluetooth…")
     private(set) var isReady = false
     private(set) var events: [TourBoxEvent] = []  // newest first
+    @ObservationIgnored var onInput: ((TourBoxEvent) -> Void)?
 
     @ObservationIgnored private var central: CBCentralManager!
     @ObservationIgnored private var peripheral: CBPeripheral?
@@ -28,8 +29,7 @@ final class TourBox: NSObject {
         [0x00, 0x53, 0x00, 0x54, 0x00, 0xA8, 0x00, 0xA9, 0x00, 0xAA, 0x00, 0xAB, 0x00, 0xFE],
     ].map { Data($0) }
 
-    override init() {
-        super.init()
+    func start() {
         central = CBCentralManager(delegate: self, queue: .main)
     }
 
@@ -37,13 +37,13 @@ final class TourBox: NSObject {
 
     /// Looks for a TourBox that macOS is connected to, until one appears.
     private func findDevice() async {
-        status = "TourBox Elite を探しています…"
+        status = String(localized: "Looking for TourBox Elite…")
         while central.state == .poweredOn, peripheral == nil {
             let connected = central.retrieveConnectedPeripherals(withServices: [Self.service])
             if let found = connected.first(where: { $0.name?.hasPrefix("TourBox") == true }) {
                 peripheral = found
                 found.delegate = self
-                status = "接続中…"
+                status = String(localized: "Connecting…")
                 central.connect(found)
                 return
             }
@@ -61,12 +61,12 @@ final class TourBox: NSObject {
         }
         guard peripheral.state == .connected else { return }
         isReady = true
-        status = "\(peripheral.name ?? "TourBox") に接続しました"
+        status = String(localized: "Connected to \(peripheral.name ?? "TourBox")")
     }
 
-    private func fail(_ message: String, _ error: Error?) {
+    private func fail(_ message: LocalizedStringResource, _ error: Error?) {
         isReady = false
-        status = [message, error?.localizedDescription].compactMap(\.self).joined(separator: ": ")
+        status = [String(localized: message), error?.localizedDescription].compactMap(\.self).joined(separator: ": ")
     }
 }
 
@@ -76,9 +76,9 @@ extension TourBox: CBCentralManagerDelegate {
         peripheral = nil
         switch central.state {
         case .poweredOn: Task { await findDevice() }
-        case .poweredOff: status = "Bluetooth がオフです"
-        case .unauthorized: status = "システム設定で Bluetooth の使用を許可してください"
-        default: status = "Bluetooth を利用できません"
+        case .poweredOff: status = String(localized: "Bluetooth is off")
+        case .unauthorized: status = String(localized: "Allow Bluetooth access in System Settings")
+        default: status = String(localized: "Bluetooth is unavailable")
         }
     }
 
@@ -87,12 +87,12 @@ extension TourBox: CBCentralManagerDelegate {
     }
 
     func centralManager(_ central: CBCentralManager, didFailToConnect peripheral: CBPeripheral, error: Error?) {
-        fail("接続できませんでした", error)
+        fail("Could not connect", error)
     }
 
     func centralManager(_ central: CBCentralManager, didDisconnectPeripheral peripheral: CBPeripheral, error: Error?) {
         isReady = false
-        status = "切断されました。再接続を待っています…"
+        status = String(localized: "Disconnected. Waiting to reconnect…")
         central.connect(peripheral)  // never times out; completes when the device is back
     }
 }
@@ -100,7 +100,7 @@ extension TourBox: CBCentralManagerDelegate {
 extension TourBox: CBPeripheralDelegate {
     func peripheral(_ peripheral: CBPeripheral, didDiscoverServices error: Error?) {
         guard let service = peripheral.services?.first(where: { $0.uuid == Self.service }) else {
-            return fail("TourBox のサービスが見つかりません", error)
+            return fail("TourBox service not found", error)
         }
         peripheral.discoverCharacteristics([Self.notify, Self.write], for: service)
     }
@@ -108,21 +108,23 @@ extension TourBox: CBPeripheralDelegate {
     func peripheral(_ peripheral: CBPeripheral, didDiscoverCharacteristicsFor service: CBService, error: Error?) {
         guard let notify = service.characteristics?.first(where: { $0.uuid == Self.notify }),
               let write = service.characteristics?.first(where: { $0.uuid == Self.write }) else {
-            return fail("TourBox の入出力が見つかりません", error)
+            return fail("TourBox input/output not found", error)
         }
         writeCharacteristic = write
         peripheral.setNotifyValue(true, for: notify)
     }
 
     func peripheral(_ peripheral: CBPeripheral, didUpdateNotificationStateFor characteristic: CBCharacteristic, error: Error?) {
-        guard error == nil, let writeCharacteristic else { return fail("入力を受信できません", error) }
+        guard error == nil, let writeCharacteristic else { return fail("Cannot receive input", error) }
         Task { await activate(peripheral, writeCharacteristic) }
     }
 
     func peripheral(_ peripheral: CBPeripheral, didUpdateValueFor characteristic: CBCharacteristic, error: Error?) {
         // Longer values are replies to the unlock packet, not input.
         guard let value = characteristic.value, value.count == 1 else { return }
-        events.insert(TourBoxEvent(code: value[value.startIndex]), at: 0)
+        let event = TourBoxEvent(code: value[value.startIndex])
+        events.insert(event, at: 0)
         if events.count > Self.maxEvents { events.removeLast() }
+        onInput?(event)
     }
 }

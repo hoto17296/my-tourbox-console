@@ -1,0 +1,102 @@
+import SwiftUI
+
+@main
+struct MyTourBoxConsoleApp: App {
+    @State private var tourBox: TourBox
+    @State private var lightroom: Lightroom
+
+    init() {
+        let tourBox = TourBox()
+        let lightroom = Lightroom()
+        tourBox.onInput = { lightroom.handle($0) }
+        // Unit tests run inside the app; keep them away from the device.
+        if ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] == nil { tourBox.start() }
+        _tourBox = State(initialValue: tourBox)
+        _lightroom = State(initialValue: lightroom)
+    }
+
+    var body: some Scene {
+        Window("My TourBox Console", id: "main") {
+            ContentView(tourBox: tourBox, lightroom: lightroom)
+        }
+        .defaultSize(width: 1148, height: 540)
+
+        Window("TourBox Input Monitor", id: "monitor") {
+            InputMonitorView(tourBox: tourBox)
+        }
+        .defaultSize(width: 420, height: 520)
+        .defaultLaunchBehavior(.suppressed)
+    }
+}
+
+struct ContentView: View {
+    let tourBox: TourBox
+    let lightroom: Lightroom
+
+    var body: some View {
+        VStack(spacing: 0) {
+            header
+            if let error = lightroom.error {
+                Text(error).foregroundStyle(.red).padding(.top)
+            }
+            content.frame(maxWidth: .infinity, maxHeight: .infinity)
+        }
+        .frame(minWidth: 480, minHeight: 320)
+        .background(Color.deckBackground)
+        .foregroundStyle(Color.deckText)
+        .preferredColorScheme(.dark)
+    }
+
+    private var header: some View {
+        HStack {
+            Circle()
+                .fill(tourBox.isReady ? .green : .orange)
+                .frame(width: 8, height: 8)
+            Text(tourBox.status).lineLimit(1)
+            Spacer()
+            switch lightroom.status {
+            case .idle:
+                Button("Connect to Lightroom") { Task { await lightroom.connect() } }
+                    .buttonStyle(.borderedProminent)
+                    .tint(.deckAccent)
+            case .connecting:
+                Text("Click “Pair” in Lightroom…").foregroundStyle(Color.deckTextMuted)
+                Button("Cancel") { lightroom.disconnect() }
+            case .connected:
+                Button("Disconnect") { lightroom.disconnect() }
+            }
+        }
+        .padding(.horizontal, 16)
+        .padding(.vertical, 10)
+        .background(Color.deckSurface)
+    }
+
+    @ViewBuilder private var content: some View {
+        if lightroom.status != .connected {
+            intro
+        } else if let values = lightroom.values {
+            if values.isEmpty {
+                Text("Not in edit mode. Open a single photo in Lightroom.")
+                    .foregroundStyle(Color.deckTextMuted)
+            } else {
+                ParamGrid(lightroom: lightroom)
+            }
+        } else {
+            ProgressView()
+        }
+    }
+
+    private var intro: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Text("Getting started").font(.title2).foregroundStyle(.white)
+            Text("1. In Lightroom, turn on “Enable external controllers” under Preferences > Interface")
+            Text("2. Click “Connect to Lightroom” at the top right, then click “Pair” in the dialog shown by Lightroom")
+            Text("3. In Lightroom, select a photo and switch to Detail view")
+            Text("This is an unofficial tool. It is not affiliated with Adobe Inc. or TourBox.")
+                .font(.callout)
+                .foregroundStyle(Color.deckTextMuted)
+                .padding(.top, 10)
+        }
+        .padding(24)
+    }
+}

@@ -1,0 +1,449 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "1. In Lightroom, turn on “Enable external controllers” under Preferences > Interface" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1. Lightroom の「環境設定 > インターフェイス」で「外部コントローラーを有効にする」をオンにする"
+          }
+        }
+      }
+    },
+    "2. Click “Connect to Lightroom” at the top right, then click “Pair” in the dialog shown by Lightroom" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "2. 右上の「Lightroom と接続」を押し、Lightroom に表示されるダイアログで「ペアリング」を押す"
+          }
+        }
+      }
+    },
+    "3. In Lightroom, select a photo and switch to Detail view" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "3. Lightroom で写真を1枚選び、「ディテール」表示に切り替える"
+          }
+        }
+      }
+    },
+    "Allow Bluetooth access in System Settings" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "システム設定で Bluetooth の使用を許可してください"
+          }
+        }
+      }
+    },
+    "Blacks" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "黒レベル"
+          }
+        }
+      }
+    },
+    "Bluetooth is off" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bluetooth がオフです"
+          }
+        }
+      }
+    },
+    "Bluetooth is unavailable" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bluetooth を利用できません"
+          }
+        }
+      }
+    },
+    "Cancel" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "キャンセル"
+          }
+        }
+      }
+    },
+    "Cannot receive input" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "入力を受信できません"
+          }
+        }
+      }
+    },
+    "Clear" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "クリア"
+          }
+        }
+      }
+    },
+    "Click “Pair” in Lightroom…" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lightroom 側でペアリングしてください…"
+          }
+        }
+      }
+    },
+    "Connect to Lightroom" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lightroom と接続"
+          }
+        }
+      }
+    },
+    "Connected to %@" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ に接続しました"
+          }
+        }
+      }
+    },
+    "Connecting…" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "接続中…"
+          }
+        }
+      }
+    },
+    "Contrast" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "コントラスト"
+          }
+        }
+      }
+    },
+    "Could not change %@" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ を変更できませんでした"
+          }
+        }
+      }
+    },
+    "Could not connect" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "接続できませんでした"
+          }
+        }
+      }
+    },
+    "Could not connect to Lightroom: %@" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lightroom に接続できませんでした: %@"
+          }
+        }
+      }
+    },
+    "Dehaze" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "かすみの除去"
+          }
+        }
+      }
+    },
+    "Disconnect" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "切断"
+          }
+        }
+      }
+    },
+    "Disconnected. Waiting to reconnect…" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "切断されました。再接続を待っています…"
+          }
+        }
+      }
+    },
+    "Exposure" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "露光量"
+          }
+        }
+      }
+    },
+    "Getting started" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "使い方"
+          }
+        }
+      }
+    },
+    "Highlights" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ハイライト"
+          }
+        }
+      }
+    },
+    "Lightroom is not responding (%@)" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lightroom が応答しません (%@)"
+          }
+        }
+      }
+    },
+    "Lightroom rejected the pairing" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lightroom とのペアリングが拒否されました"
+          }
+        }
+      }
+    },
+    "Looking for TourBox Elite…" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "TourBox Elite を探しています…"
+          }
+        }
+      }
+    },
+    "My TourBox Console" : {
+      "shouldTranslate" : false
+    },
+    "Not connected to Lightroom" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lightroom に接続していません"
+          }
+        }
+      }
+    },
+    "Not in edit mode. Open a single photo in Lightroom." : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "編集モードではありません。Lightroom で写真を1枚開いてください。"
+          }
+        }
+      }
+    },
+    "Preparing Bluetooth…" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bluetooth を準備中…"
+          }
+        }
+      }
+    },
+    "Press a button" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ボタンを押してください"
+          }
+        }
+      }
+    },
+    "Saturation" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "彩度"
+          }
+        }
+      }
+    },
+    "Shadows" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "シャドウ"
+          }
+        }
+      }
+    },
+    "Straighten" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "角度補正"
+          }
+        }
+      }
+    },
+    "Temp" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "色温度"
+          }
+        }
+      }
+    },
+    "The connection to Lightroom was closed" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lightroom との接続が切れました"
+          }
+        }
+      }
+    },
+    "This is an unofficial tool. It is not affiliated with Adobe Inc. or TourBox." : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "本アプリは非公式のツールであり、Adobe Inc. および TourBox とは関係ありません。"
+          }
+        }
+      }
+    },
+    "Tint" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "色かぶり補正"
+          }
+        }
+      }
+    },
+    "TourBox Input Monitor" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "TourBox 入力モニター"
+          }
+        }
+      }
+    },
+    "TourBox input/output not found" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "TourBox の入出力が見つかりません"
+          }
+        }
+      }
+    },
+    "TourBox service not found" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "TourBox のサービスが見つかりません"
+          }
+        }
+      }
+    },
+    "Vibrance" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "自然な彩度"
+          }
+        }
+      }
+    },
+    "Vignette" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "周辺光量補正"
+          }
+        }
+      }
+    },
+    "Whites" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "白レベル"
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}

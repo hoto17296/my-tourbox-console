@@ -1,18 +1,7 @@
 import SwiftUI
 
-@main
-struct MyTourBoxConsoleApp: App {
-    @State private var tourBox = TourBox()
-
-    var body: some Scene {
-        Window("My TourBox Console", id: "main") {
-            ContentView(tourBox: tourBox)
-        }
-        .defaultSize(width: 420, height: 520)
-    }
-}
-
-struct ContentView: View {
+/// Shows raw TourBox inputs, for checking codes.
+struct InputMonitorView: View {
     let tourBox: TourBox
 
     var body: some View {
@@ -23,7 +12,7 @@ struct ContentView: View {
                     .frame(width: 8, height: 8)
                 Text(tourBox.status)
                 Spacer()
-                Button("クリア") { tourBox.clearEvents() }
+                Button("Clear") { tourBox.clearEvents() }
                     .disabled(tourBox.events.isEmpty)
             }
             .padding()
@@ -31,7 +20,7 @@ struct ContentView: View {
             VStack(spacing: 4) {
                 Text(tourBox.events.first?.hex ?? "—")
                     .font(.system(size: 56, weight: .semibold, design: .monospaced))
-                Text(tourBox.events.first?.name ?? "ボタンを押してください")
+                Text(tourBox.events.first?.name ?? String(localized: "Press a button"))
                     .foregroundStyle(.secondary)
             }
             .padding(.bottom)
