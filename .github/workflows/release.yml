@@ -1,0 +1,38 @@
+# Pushing a tag such as v0.1.0 builds the app and publishes it on GitHub Releases.
+name: Release
+
+on:
+  push:
+    tags: ["v[0-9]+.[0-9]+.[0-9]+"]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: xcode-27
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Test
+        run: xcodebuild -scheme MyTourBoxConsole -destination "platform=macOS" -derivedDataPath build test
+
+      - name: Build
+        run: |
+          xcodebuild -scheme MyTourBoxConsole -destination "platform=macOS" -derivedDataPath build \
+            -configuration Release \
+            MARKETING_VERSION="${GITHUB_REF_NAME#v}" CURRENT_PROJECT_VERSION="$GITHUB_RUN_NUMBER" \
+            build
+
+      - name: Package
+        run: |
+          app="build/Build/Products/Release/My TourBox Console.app"
+          codesign --verify --strict "$app"
+          # ditto keeps the code signature intact.
+          ditto -c -k --keepParent "$app" "My-TourBox-Console-$GITHUB_REF_NAME.zip"
+
+      - name: Publish
+        run: gh release create "$GITHUB_REF_NAME" "My-TourBox-Console-$GITHUB_REF_NAME.zip" --verify-tag --generate-notes
+        env:
+          GH_TOKEN: ${{ github.token }}

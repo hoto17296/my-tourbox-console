@@ -3,6 +3,15 @@ A macOS app for controlling Adobe Lightroom (not Classic) with TourBox Elite.
 
 ![](image.png)
 
+## Installation
+
+Requires macOS 27 or later on a Mac with Apple silicon.
+
+1. Connect TourBox Elite to your Mac in System Settings > Bluetooth.
+2. Download the zip file from [Releases](https://github.com/hoto17296/my-tourbox-console/releases), open it, and move the app to the Applications folder.
+3. Open the app. macOS blocks it the first time because it is not notarized by Apple. Go to System Settings > Privacy & Security, and click "Open Anyway".
+4. Allow Bluetooth access when asked. macOS may ask again after you update the app.
+
 ## Settings
 
 The TourBox key bindings can be changed in `$XDG_CONFIG_HOME/my-tourbox-console/settings.json`, or `~/.config/my-tourbox-console/settings.json` if the variable is not set. The app creates the file with the defaults on launch if it does not exist.
@@ -48,3 +57,12 @@ xcodebuild -scheme MyTourBoxConsole -derivedDataPath build -configuration Releas
 ```
 
 The app is in Japanese or English, following the language settings of macOS. The translations are in `MyTourBoxConsole/Localizable.xcstrings`.
+
+### Release
+
+Push a version tag. GitHub Actions then runs the tests, builds the app with that version, and publishes it on Releases.
+
+```sh
+git tag v0.1.0
+git push origin v0.1.0
+```
