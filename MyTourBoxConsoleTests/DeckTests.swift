@@ -120,14 +120,76 @@ struct DirectionTests {
     }
 }
 
-struct TourBoxMappingTests {
+struct SettingsTests {
+    private func parse(_ text: String) throws -> Settings { try Settings(json5: Data(text.utf8)) }
+
+    private func errorDetail(_ text: String) -> String? {
+        do { _ = try parse(text) } catch { return (error as? DecodingError)?.detail }
+        return nil
+    }
+
+    @Test func defaults() {
+        let action = { Settings.default.action(for: TourBoxEvent(code: $0)) }
+        #expect(action(0x10) == .focusUp)
+        #expect(action(0x90) == nil)  // release
+        #expect(action(0x44) == .changeValue(1))
+        #expect(action(0x0F) == .changeValue(-5))
+        #expect(action(0x2A) == .resetValue)
+        #expect(action(0x22) == nil)  // null
+        #expect(action(0x7F) == nil)  // unknown code
+    }
+
+    @Test func defaultFileListsEveryInput() {
+        for input in TourBoxInput.allCases {
+            #expect(Settings.defaultFile.contains("\"\(input.rawValue)\":"))
+        }
+    }
+
+    @Test func readsJSON5() throws {
+        let settings = try parse("{ /* comment */ keyBindings: { c1: 'focusLeft', }, } // end")
+        #expect(settings.action(for: TourBoxEvent(code: 0x22)) == .focusLeft)
+        #expect(settings.action(for: TourBoxEvent(code: 0x10)) == nil)
+    }
+
+    @Test func explainsMistakes() throws {
+        #expect(try #require(errorDetail(#"{ "keyBindings": { "foo": null } }"#)).contains("foo"))
+        let action = try #require(errorDetail(#"{ "keyBindings": { "c1": "jump" } }"#))
+        #expect(action.contains("c1") && action.contains("jump"))
+        #expect(try #require(errorDetail(#"{ "keyBindings": { "c1": { "changeValue": "x" } } }"#)).contains("c1.changeValue"))
+        #expect(try #require(errorDetail("{\n  \"keyBindings\": {\n    \"c1\" null\n  }\n}")).contains("line 3"))
+    }
+
+    @Test func fileLocation() {
+        let path = { Settings.fileURL(environment: $0).path }
+        let fallback = URL.homeDirectory.path + "/.config/my-tourbox-console/settings.json"
+        #expect(path(["XDG_CONFIG_HOME": "/tmp/xdg"]) == "/tmp/xdg/my-tourbox-console/settings.json")
+        #expect(path([:]) == fallback)
+        #expect(path(["XDG_CONFIG_HOME": ""]) == fallback)
+        #expect(path(["XDG_CONFIG_HOME": "relative"]) == fallback)
+    }
+
+    @Test func createsFileOnlyWhenMissing() throws {
+        let root = URL.temporaryDirectory.appending(path: UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: root) }
+        let url = root.appending(path: "my-tourbox-console/settings.json")
+
+        _ = try Settings.load(from: url)
+        #expect(try String(contentsOf: url, encoding: .utf8) == Settings.defaultFile)
+
+        for text in [#"{ "keyBindings": { "c1": "focusUp" } }"#, "broken"] {
+            try Data(text.utf8).write(to: url)
+            _ = try? Settings.load(from: url)
+            #expect(try String(contentsOf: url, encoding: .utf8) == text)
+        }
+    }
+}
+
+struct ActionTests {
     @Test func movesFocus() {
         let lightroom = Lightroom()
-        lightroom.handle(TourBoxEvent(code: 0x11))
+        lightroom.perform(.focusDown)
         #expect(lightroom.focused == "Contrast2012")
-        lightroom.handle(TourBoxEvent(code: 0x91))  // release
-        #expect(lightroom.focused == "Contrast2012")
-        lightroom.handle(TourBoxEvent(code: 0x13))
+        lightroom.perform(.focusRight)
         #expect(lightroom.focused == "Tint")
     }
 }

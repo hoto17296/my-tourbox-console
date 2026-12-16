@@ -414,6 +414,22 @@
         }
       }
     },
+    "Using the default key bindings because %@ could not be loaded. %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Using the default key bindings because %1$@ could not be loaded. %2$@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ を読み込めないため、初期設定のキー割り当てを使います。%2$@"
+          }
+        }
+      }
+    },
     "Vibrance" : {
       "localizations" : {
         "ja" : {

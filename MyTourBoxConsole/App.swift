@@ -4,20 +4,41 @@ import SwiftUI
 struct MyTourBoxConsoleApp: App {
     @State private var tourBox: TourBox
     @State private var lightroom: Lightroom
+    private let settingsError: String?
 
     init() {
         let tourBox = TourBox()
         let lightroom = Lightroom()
-        tourBox.onInput = { lightroom.handle($0) }
-        // Unit tests run inside the app; keep them away from the device.
-        if ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] == nil { tourBox.start() }
+        // Unit tests run inside the app; keep them away from the device and the user's settings.
+        if ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] == nil {
+            let (settings, error) = Self.loadSettings()
+            settingsError = error
+            tourBox.onInput = { event in
+                if let action = settings.action(for: event) { lightroom.perform(action) }
+            }
+            tourBox.start()
+        } else {
+            settingsError = nil
+        }
         _tourBox = State(initialValue: tourBox)
         _lightroom = State(initialValue: lightroom)
     }
 
+    private static func loadSettings() -> (Settings, error: String?) {
+        let url = Settings.fileURL()
+        do {
+            return (try Settings.load(from: url), nil)
+        } catch {
+            let path = (url.path as NSString).abbreviatingWithTildeInPath
+            let detail = (error as? DecodingError)?.detail ?? error.localizedDescription
+            let message = String(localized: "Using the default key bindings because \(path) could not be loaded. \(detail)")
+            return (.default, message)
+        }
+    }
+
     var body: some Scene {
         Window("My TourBox Console", id: "main") {
-            ContentView(tourBox: tourBox, lightroom: lightroom)
+            ContentView(tourBox: tourBox, lightroom: lightroom, settingsError: settingsError)
         }
         .defaultSize(width: 1148, height: 540)
 
@@ -32,12 +53,13 @@ struct MyTourBoxConsoleApp: App {
 struct ContentView: View {
     let tourBox: TourBox
     let lightroom: Lightroom
+    let settingsError: String?
 
     var body: some View {
         VStack(spacing: 0) {
             header
-            if let error = lightroom.error {
-                Text(error).foregroundStyle(.red).padding(.top)
+            ForEach([settingsError, lightroom.error].compactMap(\.self), id: \.self) { error in
+                Text(error).foregroundStyle(.red).padding([.top, .horizontal])
             }
             content.frame(maxWidth: .infinity, maxHeight: .infinity)
         }
