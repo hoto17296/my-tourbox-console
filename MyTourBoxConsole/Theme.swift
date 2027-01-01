@@ -6,6 +6,7 @@ extension Color {
     }
 
     static let deckBackground = Color(hex: 0x1C1C1C)
+    static let deckSidebar = Color(hex: 0x232323)
     static let deckSurface = Color(hex: 0x2D2D2D)
     static let deckSurfaceFocused = Color(hex: 0x3A3A3A)
     static let deckText = Color(hex: 0xD0D0D0)

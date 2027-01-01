@@ -11,12 +11,12 @@
         }
       }
     },
-    "2. Click “Connect to Lightroom” at the top right, then click “Pair” in the dialog shown by Lightroom" : {
+    "2. Click “Connect” under Lightroom in the sidebar, then click “Pair” in the dialog shown by Lightroom" : {
       "localizations" : {
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "2. 右上の「Lightroom と接続」を押し、Lightroom に表示されるダイアログで「ペアリング」を押す"
+            "value" : "2. サイドバーの Lightroom の「接続」を押し、Lightroom に表示されるダイアログで「ペアリング」を押す"
           }
         }
       }
@@ -111,12 +111,22 @@
         }
       }
     },
-    "Connect to Lightroom" : {
+    "Connect" : {
       "localizations" : {
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lightroom と接続"
+            "value" : "接続"
+          }
+        }
+      }
+    },
+    "Connected" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "接続済み"
           }
         }
       }
@@ -231,6 +241,16 @@
         }
       }
     },
+    "Expand Sidebar" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "サイドバーを広げる"
+          }
+        }
+      }
+    },
     "Exposure" : {
       "localizations" : {
         "ja" : {
@@ -314,6 +334,16 @@
     "My TourBox Console" : {
       "shouldTranslate" : false
     },
+    "Not connected" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未接続"
+          }
+        }
+      }
+    },
     "Not connected to Lightroom" : {
       "localizations" : {
         "ja" : {
@@ -370,6 +400,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "シャドウ"
+          }
+        }
+      }
+    },
+    "Shrink Sidebar" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "サイドバーを縮小"
           }
         }
       }

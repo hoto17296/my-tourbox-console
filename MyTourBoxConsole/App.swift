@@ -56,42 +56,33 @@ struct ContentView: View {
     let lightroom: Lightroom
     let settingsError: String?
 
-    var body: some View {
-        VStack(spacing: 0) {
-            header
-            ForEach([settingsError, lightroom.error].compactMap(\.self), id: \.self) { error in
-                Text(error).foregroundStyle(.red).padding([.top, .horizontal])
-            }
-            content.frame(maxWidth: .infinity, maxHeight: .infinity)
-        }
-        .frame(minWidth: 480, minHeight: 320)
-        .background(Color.deckBackground)
-        .foregroundStyle(Color.deckText)
-        .preferredColorScheme(.dark)
-    }
+    @AppStorage("isSidebarCompact") private var isSidebarCompact = false
 
-    private var header: some View {
-        HStack {
-            Circle()
-                .fill(tourBox.isReady ? .green : .orange)
-                .frame(width: 8, height: 8)
-            Text(tourBox.status).lineLimit(1)
-            Spacer()
-            switch lightroom.status {
-            case .idle:
-                Button("Connect to Lightroom") { Task { await lightroom.connect() } }
-                    .buttonStyle(.borderedProminent)
-                    .tint(.deckAccent)
-            case .connecting:
-                Text("Click “Pair” in Lightroom…").foregroundStyle(Color.deckTextMuted)
-                Button("Cancel") { lightroom.disconnect() }
-            case .connected:
-                Button("Disconnect") { lightroom.disconnect() }
+    var body: some View {
+        HStack(spacing: 0) {
+            Sidebar(tourBox: tourBox, lightroom: lightroom, isCompact: $isSidebarCompact.animation(.snappy(duration: 0.2)))
+            VStack(spacing: 0) {
+                ForEach([settingsError, lightroom.error].compactMap(\.self), id: \.self) { error in
+                    Text(error).foregroundStyle(.red).padding([.top, .horizontal])
+                }
+                content.frame(maxWidth: .infinity, maxHeight: .infinity)
             }
         }
-        .padding(.horizontal, 16)
-        .padding(.vertical, 10)
+        .frame(minWidth: 560, minHeight: 320)
+        .clipped()  // keeps scrolled sliders out of the title bar
+        .background(Color.deckBackground, ignoresSafeAreaEdges: [])
+        // Colors the title bar. With toolbarBackground(_:for:) the window could not be dragged by it.
         .background(Color.deckSurface)
+        .foregroundStyle(Color.deckText)
+        .toolbar {
+            ToolbarItem(placement: .navigation) {
+                Button(isSidebarCompact ? "Expand Sidebar" : "Shrink Sidebar", systemImage: "sidebar.left") {
+                    withAnimation(.snappy(duration: 0.2)) { isSidebarCompact.toggle() }
+                }
+                .keyboardShortcut("s", modifiers: [.control, .command])
+            }
+        }
+        .preferredColorScheme(.dark)
     }
 
     @ViewBuilder private var content: some View {
@@ -116,7 +107,7 @@ struct ContentView: View {
         VStack(alignment: .leading, spacing: 10) {
             Text("Getting started").font(.title2).foregroundStyle(.white)
             Text("1. In Lightroom, turn on “Enable external controllers” under Preferences > Interface")
-            Text("2. Click “Connect to Lightroom” at the top right, then click “Pair” in the dialog shown by Lightroom")
+            Text("2. Click “Connect” under Lightroom in the sidebar, then click “Pair” in the dialog shown by Lightroom")
             Text("3. In Lightroom, select a photo and switch to Detail view")
             Text("This is an unofficial tool. It is not affiliated with Adobe Inc. or TourBox.")
                 .font(.callout)
@@ -125,4 +116,9 @@ struct ContentView: View {
         }
         .padding(24)
     }
+}
+
+#Preview(traits: .fixedLayout(width: 1148, height: 540)) {
+    let values = Dictionary(uniqueKeysWithValues: Param.all.map { ($0.id, 0.0) })
+    ContentView(tourBox: TourBox(), lightroom: Lightroom(previewValues: values), settingsError: nil)
 }

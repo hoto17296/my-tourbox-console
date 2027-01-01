@@ -12,6 +12,10 @@ Requires macOS 27 or later on a Mac with Apple silicon.
 3. Open the app. macOS blocks it the first time because it is not notarized by Apple. Go to System Settings > Privacy & Security, and click "Open Anyway".
 4. Allow Bluetooth access when asked. macOS may ask again after you update the app.
 
+## Sidebar
+
+The sidebar shows the connections to TourBox Elite and Lightroom. The button in the title bar (control-command-S) shrinks it to icons. Click an icon to expand it again.
+
 ## Modes
 
 - **Edit mode**: a single photo is open in Lightroom, and TourBox moves the sliders.
