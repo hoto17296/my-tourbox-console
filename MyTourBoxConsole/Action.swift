@@ -8,6 +8,8 @@ enum Action: Equatable {
     case toggleMode, showGrid, showEdit
     /// Select another photo. These only work in grid mode.
     case nextPhoto, previousPhoto
+    /// Sets or removes the reject flag of the selected photo.
+    case toggleReject
 }
 
 extension Action: Decodable {
@@ -16,6 +18,7 @@ extension Action: Decodable {
         "resetValue": .resetValue,
         "toggleMode": .toggleMode, "showGrid": .showGrid, "showEdit": .showEdit,
         "nextPhoto": .nextPhoto, "previousPhoto": .previousPhoto,
+        "toggleReject": .toggleReject,
     ]
 
     private enum CodingKeys: CodingKey { case changeValue }
@@ -47,6 +50,7 @@ extension Lightroom {
         case .showEdit: show(.edit)
         case .nextPhoto: selectPhoto(.nextPhoto)
         case .previousPhoto: selectPhoto(.previousPhoto)
+        case .toggleReject: toggleReject()
         }
     }
 }

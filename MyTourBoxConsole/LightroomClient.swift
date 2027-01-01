@@ -8,7 +8,7 @@ protocol Adjuster {
 
 /// Messages that act on the app rather than on a slider.
 enum LightroomCommand: Equatable {
-    case showGrid, showLoupe, nextPhoto, previousPhoto
+    case showGrid, showLoupe, nextPhoto, previousPhoto, toggleReject
 }
 
 /// The part of the Lightroom API that the deck needs.
@@ -78,6 +78,7 @@ final class LightroomClient: LightroomConnection {
         case .showLoupe: ("showView", ["loupe"])
         case .nextPhoto: ("nextPhoto", [NSNull()])
         case .previousPhoto: ("previousPhoto", [NSNull()])
+        case .toggleReject: ("flagRejectToggle", [NSNull()])
         }
         let answer = try await send(message, params)
         guard answer.success else { throw LightroomError("Lightroom could not do this (\(message))") }

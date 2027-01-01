@@ -21,7 +21,7 @@ The sidebar shows the connections to TourBox Elite and Lightroom. The button in 
 - **Edit mode**: a single photo is open in Lightroom, and TourBox moves the sliders.
 - **Grid mode**: Lightroom shows several photos, and TourBox selects one of them.
 
-By default, the button on the left side of TourBox (`side`) switches between the modes. `c1` always goes to grid mode and `c2` always goes to edit mode. In grid mode, the left / right buttons, the knob and the dial select the previous / next photo.
+By default, the button on the left side of TourBox (`side`) switches between the modes. `c1` always goes to grid mode and `c2` always goes to edit mode. In grid mode, the left / right buttons, the knob and the dial select the previous / next photo. In both modes, `top` sets or removes the reject flag.
 
 The app also follows when you switch the view in Lightroom, after about a second.
 
@@ -61,6 +61,7 @@ Without `gridKeyBindings`, the defaults are used for grid mode. Files created by
 | `"toggleMode"` | Switch between edit mode and grid mode |
 | `"showGrid"`, `"showEdit"` | Switch to grid mode / edit mode |
 | `"nextPhoto"`, `"previousPhoto"` | Select the next / previous photo (grid mode only) |
+| `"toggleReject"` | Set or remove the reject flag of the photo |
 | `null` | Do nothing. Inputs that are not listed also do nothing |
 
 One step is 0.05 for Exposure, 50 K for Temp (less below 2,000 K, more above 7,900 K), 0.1 for Straighten, and 1 for the others.

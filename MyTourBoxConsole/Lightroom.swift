@@ -83,6 +83,11 @@ final class Lightroom {
         run(client) { try await client.perform(command) }
     }
 
+    func toggleReject() {
+        guard status == .connected, let client else { return }
+        run(client) { try await client.perform(.toggleReject) }
+    }
+
     // MARK: Operations on sliders
 
     func setValue(_ param: Param, _ value: Double) {

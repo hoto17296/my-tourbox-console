@@ -166,6 +166,7 @@ struct SettingsTests {
         #expect(action(0x0F) == .changeValue(-5))
         #expect(action(0x2A) == .resetValue)
         #expect(action(0x01) == .toggleMode)
+        #expect(action(0x02) == .toggleReject)
         #expect(action(0x22) == .showGrid)
         #expect(action(0x23) == .showEdit)
         #expect(action(0x00) == nil)  // null
@@ -175,6 +176,7 @@ struct SettingsTests {
     @Test func gridDefaults() {
         let action = { Settings.default.action(for: TourBoxEvent(code: $0), in: .grid) }
         #expect(action(0x01) == .toggleMode)
+        #expect(action(0x02) == .toggleReject)
         #expect(action(0x22) == .showGrid)
         #expect(action(0x23) == .showEdit)
         #expect(action(0x12) == .previousPhoto)
@@ -266,6 +268,7 @@ final class FakeConnection: LightroomConnection {
         switch command {
         case .nextPhoto: photo += 1
         case .previousPhoto: photo -= 1
+        case .toggleReject: break
         case .showGrid, .showLoupe:
             Task {
                 try? await Task.sleep(for: .milliseconds(80))
@@ -329,6 +332,17 @@ struct ModeTests {
         lightroom.perform(.nextPhoto)
         try await Task.sleep(for: .milliseconds(50))
         #expect(fake.commands.isEmpty)
+        lightroom.disconnect()
+    }
+
+    @Test func togglesRejectInBothModes() async throws {
+        let fake = FakeConnection()
+        let lightroom = try await connect(fake)
+        lightroom.perform(.toggleReject)
+        try await wait { fake.commands == [.toggleReject] }
+        lightroom.perform(.showGrid)
+        lightroom.perform(.toggleReject)
+        try await wait { fake.commands == [.toggleReject, .showGrid, .toggleReject] }
         lightroom.disconnect()
     }
 
