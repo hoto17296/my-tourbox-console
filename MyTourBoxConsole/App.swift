@@ -41,6 +41,7 @@ struct MyTourBoxConsoleApp: App {
             ContentView(tourBox: tourBox, lightroom: lightroom, settingsError: settingsError)
         }
         .defaultSize(width: 1148, height: 540)
+        .commands { FullScreenCommands() }
 
         Window("TourBox Input Monitor", id: "monitor") {
             InputMonitorView(tourBox: tourBox)
