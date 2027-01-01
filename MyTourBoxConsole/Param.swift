@@ -43,7 +43,8 @@ extension Param {
         ],
         [
             // The API only knows a generic default, not the photo's as-shot value.
-            Param(id: "Temperature", label: "Temp", range: 0...100, precision: 0.01, step: 0.5,
+            // It reports 0...100 as the range, but accepts values down to -10 (1500 K).
+            Param(id: "Temperature", label: "Temp", range: -10...100, precision: 0.01, step: 0.5,
                   defaultValue: nil, amountScale: 0.01,
                   format: { Int(kelvin($0).rounded()).formatted(.number.locale(Locale(identifier: "en_US"))) },
                   track: gradient((0x2C5AA0, 0), (0x8A8A6A, 0.5), (0xC8B432, 1))),
@@ -73,12 +74,14 @@ extension Param {
         Gradient(stops: stops.map { .init(color: Color(hex: $0.0), location: $0.1) })
     }
 
-    /// Temperature in API units to Kelvin (piecewise linear, measured in Lightroom 9.6).
+    /// Temperature in API units to Kelvin (piecewise linear, measured in Lightroom 10.1).
     static func kelvin(_ value: Double) -> Double {
         let table: [(Double, Double)] = [
-            (0, 2000), (50, 7000), (62, 8500), (69.5, 10000), (79.5, 15000), (85, 20000), (100, 50000),
+            (-10, 1500), (-9, 1536), (-8, 1570), (-7, 1603), (-6, 1638), (-5, 1674), (-4, 1716), (-3, 1766),
+            (-2.5, 1794), (-2, 1826), (-1.5, 1862), (-1, 1902), (-0.5, 1948),
+            (0, 2000), (59, 7900), (69.5, 10000), (83.5, 17000), (100, 50000),
         ]
-        let value = min(100, max(0, value))
+        let value = min(100, max(-10, value))
         let upper = max(1, table.firstIndex { value <= $0.0 } ?? table.count - 1)
         let (x0, k0) = table[upper - 1], (x1, k1) = table[upper]
         return k0 + (value - x0) / (x1 - x0) * (k1 - k0)

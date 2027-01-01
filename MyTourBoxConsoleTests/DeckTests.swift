@@ -24,6 +24,23 @@ final class FakeLightroom: Adjuster {
     }
 }
 
+final class FakeTemperature: Adjuster {
+    var value: Double
+    init(value: Double) { self.value = value }
+
+    func getValue(_ parameter: String) async throws -> Double? { value }
+
+    func adjust(_ parameter: String, by delta: Double) async throws {
+        let kelvin = Param.kelvin(value) + delta
+        var (low, high) = (-10.0, 100.0)
+        for _ in 0..<60 {
+            let middle = (low + high) / 2
+            if Param.kelvin(middle) < kelvin { low = middle } else { high = middle }
+        }
+        value = low
+    }
+}
+
 struct ParamSyncTests {
     private func sync(to target: Double, precision: Double = 1) -> ParamSync {
         let sync = ParamSync(Param(id: "X", label: "X", precision: precision))
@@ -51,6 +68,17 @@ struct ParamSyncTests {
         #expect(abs(fake.value! - 30) < 0.01)
         #expect(abs(sync.scale - 0.01) < 1e-6)
         #expect(fake.amounts.count == 2)
+    }
+
+    /// Lightroom takes temperature changes in Kelvin, which is far from linear below 2000 K.
+    @Test(arguments: [(0.0, -10.0), (-10, 0), (-9.5, -10), (0.5, -0.5), (35.5, -10), (35.5, 100)])
+    func reachesTemperature(start: Double, target: Double) async throws {
+        let param = Param.all.first { $0.id == "Temperature" }!
+        let fake = FakeTemperature(value: start)
+        let sync = ParamSync(param)
+        sync.target = target
+        try await sync.run(fake)
+        #expect(abs(fake.value - target) <= param.precision)
     }
 
     @Test func followsChangingTarget() async throws {
@@ -82,7 +110,7 @@ struct ParamTests {
         Param.all.first { $0.id == id }!.format(value)
     }
 
-    @Test(arguments: [(0, 2000), (14, 3400), (50, 7000), (62.0797, 8516), (79.4151, 14958), (92.4663, 34933), (100, 50000)])
+    @Test(arguments: [(-11, 1500), (-10, 1500), (-5.5, 1656), (-1.25, 1882), (0, 2000), (14, 3400), (56, 7600), (82, 16250), (50, 7000), (62.0797, 8516), (79.4151, 14958), (92.4663, 34933), (100, 50000)])
     func kelvin(value: Double, expected: Double) {
         #expect(abs(Param.kelvin(value) - expected) <= 5)
     }
@@ -99,6 +127,8 @@ struct ParamTests {
         let tint = Param.all.first { $0.id == "Tint" }!
         #expect(abs(tint.quantize(54.3) - (54 + 1.0 / 3)) < 1e-9)
         #expect(tint.quantize(120) == 100)
+        let temperature = Param.all.first { $0.id == "Temperature" }!
+        #expect(temperature.quantize(-12) == -10)
     }
 }
 

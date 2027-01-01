@@ -63,7 +63,7 @@ Without `gridKeyBindings`, the defaults are used for grid mode. Files created by
 | `"nextPhoto"`, `"previousPhoto"` | Select the next / previous photo (grid mode only) |
 | `null` | Do nothing. Inputs that are not listed also do nothing |
 
-One step is 0.05 for Exposure, 50 K for Temp (more above 7,000 K), 0.1 for Straighten, and 1 for the others.
+One step is 0.05 for Exposure, 50 K for Temp (less below 2,000 K, more above 7,900 K), 0.1 for Straighten, and 1 for the others.
 
 The file created by the app lists all the inputs. To find the name of an input, open Window > TourBox Input Monitor and press it.
 
