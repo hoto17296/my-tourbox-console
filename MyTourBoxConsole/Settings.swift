@@ -3,25 +3,36 @@ import Foundation
 /// User settings, read from a JSON5 file.
 struct Settings: Decodable {
     private let keyBindings: [TourBoxInput: Action]
+    private let gridKeyBindings: [TourBoxInput: Action]
 
-    func action(for event: TourBoxEvent) -> Action? {
+    func action(for event: TourBoxEvent, in mode: Lightroom.Mode) -> Action? {
         guard !event.isRelease, let input = event.input else { return nil }
-        return keyBindings[input]
+        return (mode == .grid ? gridKeyBindings : keyBindings)[input]
     }
 
-    private enum CodingKeys: CodingKey { case keyBindings }
+    private enum CodingKeys: CodingKey { case keyBindings, gridKeyBindings }
 
     init(from decoder: any Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
-        var keyBindings: [TourBoxInput: Action] = [:]
-        for (name, action) in try container.decode([String: Action?].self, forKey: .keyBindings) {
+        keyBindings = try Self.bindings(in: container, forKey: .keyBindings)
+        // Files created by older versions do not have this key.
+        gridKeyBindings = container.contains(.gridKeyBindings)
+            ? try Self.bindings(in: container, forKey: .gridKeyBindings)
+            : Self.default.gridKeyBindings
+    }
+
+    private static func bindings(
+        in container: KeyedDecodingContainer<CodingKeys>, forKey key: CodingKeys
+    ) throws -> [TourBoxInput: Action] {
+        var bindings: [TourBoxInput: Action] = [:]
+        for (name, action) in try container.decode([String: Action?].self, forKey: key) {
             guard let input = TourBoxInput(rawValue: name) else {
                 throw DecodingError.dataCorruptedError(
-                    forKey: .keyBindings, in: container, debugDescription: "Unknown TourBox input \"\(name)\"")
+                    forKey: key, in: container, debugDescription: "Unknown TourBox input \"\(name)\"")
             }
-            keyBindings[input] = action
+            bindings[input] = action
         }
-        self.keyBindings = keyBindings
+        return bindings
     }
 
     init(json5 data: Data) throws {
@@ -60,12 +71,15 @@ struct Settings: Decodable {
         // The format is JSON5, so comments and trailing commas are allowed.
         // Restart the app to apply changes.
         {
-          // What each TourBox input does. null means nothing.
+          // What each TourBox input does in edit mode. null means nothing.
           //
           // Actions:
           //   "focusUp", "focusDown", "focusLeft", "focusRight": select another slider
           //   "resetValue": reset the selected slider to its default
           //   { "changeValue": 5 }: move the selected slider by 5 steps (negative: decrease)
+          //   "toggleMode": switch between edit mode and grid mode
+          //   "showGrid", "showEdit": switch to grid mode / edit mode
+          //   "nextPhoto", "previousPhoto": select another photo (grid mode only)
           //
           // The "TourBox Input Monitor" window shows the name of each input.
           "keyBindings": {
@@ -89,11 +103,40 @@ struct Settings: Decodable {
             "tall": null,
             "short": null,
             "top": null,
-            "side": null,
+            "side": "toggleMode",
 
-            "c1": null,
-            "c2": null,
+            "c1": "showGrid",
+            "c2": "showEdit",
             "tour": "resetValue",
+          },
+
+          // The same for grid mode, where a photo is selected.
+          "gridKeyBindings": {
+            "up": null,
+            "down": null,
+            "left": "previousPhoto",
+            "right": "nextPhoto",
+
+            "scrollUp": null,
+            "scrollDown": null,
+            "scrollPress": null,
+
+            "knobCw": "nextPhoto",
+            "knobCcw": "previousPhoto",
+            "knobPress": null,
+
+            "dialCw": "nextPhoto",
+            "dialCcw": "previousPhoto",
+            "dialPress": null,
+
+            "tall": null,
+            "short": null,
+            "top": null,
+            "side": "toggleMode",
+
+            "c1": "showGrid",
+            "c2": "showEdit",
+            "tour": null,
           },
         }
 

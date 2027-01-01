@@ -6,6 +6,19 @@ protocol Adjuster {
     func adjust(_ parameter: String, by delta: Double) async throws
 }
 
+/// Messages that act on the app rather than on a slider.
+enum LightroomCommand: Equatable {
+    case showGrid, showLoupe, nextPhoto, previousPhoto
+}
+
+/// The part of the Lightroom API that the deck needs.
+protocol LightroomConnection: Adjuster, AnyObject {
+    var onClose: (() -> Void)? { get set }
+    func connect() async throws
+    func close()
+    func perform(_ command: LightroomCommand) async throws
+}
+
 struct LightroomError: LocalizedError {
     let errorDescription: String?
     init(_ message: LocalizedStringResource) { errorDescription = String(localized: message) }
@@ -13,7 +26,7 @@ struct LightroomError: LocalizedError {
 
 /// Minimal client for Lightroom's External Controller WebSocket API.
 /// The protocol is undocumented; see AGENTS.md in hoto17296/lightroom-deck.
-final class LightroomClient: Adjuster {
+final class LightroomClient: LightroomConnection {
     var onClose: (() -> Void)?
 
     private struct Answer {
@@ -57,6 +70,17 @@ final class LightroomClient: Adjuster {
         guard delta != 0 else { return }
         let answer = try await send(delta > 0 ? "increment" : "decrement", [parameter, abs(delta)])
         guard answer.success else { throw LightroomError("Could not change \(parameter)") }
+    }
+
+    func perform(_ command: LightroomCommand) async throws {
+        let (message, params): (String, [Any]) = switch command {
+        case .showGrid: ("showView", ["dynamic_grid"])
+        case .showLoupe: ("showView", ["loupe"])
+        case .nextPhoto: ("nextPhoto", [NSNull()])
+        case .previousPhoto: ("previousPhoto", [NSNull()])
+        }
+        let answer = try await send(message, params)
+        guard answer.success else { throw LightroomError("Lightroom could not do this (\(message))") }
     }
 
     /// Reused across launches so that Lightroom can remember the pairing.

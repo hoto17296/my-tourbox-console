@@ -231,12 +231,32 @@
         }
       }
     },
+    "Grid mode" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "一覧モード"
+          }
+        }
+      }
+    },
     "Highlights" : {
       "localizations" : {
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "ハイライト"
+          }
+        }
+      }
+    },
+    "Lightroom could not do this (%@)" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lightroom で操作を実行できませんでした(%@)"
           }
         }
       }
@@ -284,16 +304,6 @@
         }
       }
     },
-    "Not in edit mode. Open a single photo in Lightroom." : {
-      "localizations" : {
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "編集モードではありません。Lightroom で写真を1枚開いてください。"
-          }
-        }
-      }
-    },
     "Preparing Bluetooth…" : {
       "localizations" : {
         "ja" : {
@@ -320,6 +330,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "彩度"
+          }
+        }
+      }
+    },
+    "Select a photo in Lightroom, then switch to edit mode." : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lightroom で写真を選び、編集モードに切り替えてください。"
           }
         }
       }

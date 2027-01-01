@@ -5,16 +5,23 @@ import Observation
 @Observable
 final class Lightroom {
     enum Status { case idle, connecting, connected }
+    /// Lightroom only gives slider values while a single photo is open.
+    enum Mode { case grid, edit }
 
     private(set) var status = Status.idle
     private(set) var error: String?
     /// nil until the first poll. A missing key means that no photo is open.
     private(set) var values: [String: Double]?
+    var mode: Mode { values?.isEmpty == true ? .grid : .edit }
     var focused = Param.all[0].id
 
-    @ObservationIgnored private var client: LightroomClient?
+    @ObservationIgnored private var client: (any LightroomConnection)?
     @ObservationIgnored private var activity: (any NSObjectProtocol)?
     @ObservationIgnored private let syncs = Dictionary(uniqueKeysWithValues: Param.all.map { ($0.id, ParamSync($0)) })
+
+    /// Counts mode switches so that values read before a switch can be dropped.
+    @ObservationIgnored private var generation = 0
+    @ObservationIgnored private var isSwitching = false
 
     init(previewValues: [String: Double]? = nil) {
         guard let previewValues else { return }
@@ -22,7 +29,7 @@ final class Lightroom {
         status = .connected
     }
 
-    func connect(_ client: LightroomClient = LightroomClient()) async {
+    func connect(_ client: any LightroomConnection = LightroomClient()) async {
         guard status == .idle else { return }
         status = .connecting
         error = nil
@@ -45,6 +52,37 @@ final class Lightroom {
 
     func disconnect() { client?.close() }
 
+    // MARK: Modes and photos
+
+    func show(_ mode: Mode) {
+        guard status == .connected, let client else { return }
+        let command: LightroomCommand = mode == .grid ? .showGrid : .showLoupe
+        if mode == .edit, self.mode == .edit {
+            // Probably nothing to do, but the last poll may be out of date.
+            run(client) { try await client.perform(command) }
+            return
+        }
+        generation += 1
+        let generation = generation
+        isSwitching = true
+        // No slider may move until the values of the next photo are known.
+        for sync in syncs.values { sync.invalidate() }
+        values = [:]
+        run(client) {
+            defer { if self.generation == generation { self.isSwitching = false } }
+            try await client.perform(command)
+            try await self.waitFor(mode, client, generation: generation)
+            guard self.client === client, self.generation == generation else { return }
+            await self.refresh(client)
+        }
+    }
+
+    func selectPhoto(_ command: LightroomCommand) {
+        // In edit mode the sliders would still have the values of the previous photo.
+        guard status == .connected, let client, mode == .grid, !isSwitching else { return }
+        run(client) { try await client.perform(command) }
+    }
+
     // MARK: Operations on sliders
 
     func setValue(_ param: Param, _ value: Double) {
@@ -53,14 +91,7 @@ final class Lightroom {
         sync.shown = value
         sync.target = value
         values?[param.id] = value
-        Task {
-            do {
-                try await sync.run(client)
-            } catch {
-                // Errors after a disconnect are expected.
-                if self.client === client { self.error = error.localizedDescription }
-            }
-        }
+        run(client) { try await sync.run(client) }
     }
 
     func nudge(_ param: Param, steps: Int) {
@@ -88,25 +119,51 @@ final class Lightroom {
 
     // MARK: Private
 
-    /// Lightroom does not push changes, so polling is the only way to follow them.
-    private func poll(_ client: LightroomClient) async {
-        while self.client === client {
-            for param in Param.all {
-                let sync = syncs[param.id]!
-                let revision = sync.revision
-                guard !sync.isBusy else { continue }
-                do {
-                    let value = try await client.getValue(param.id)
-                    // Drop the reading if the slider was moved in the meantime.
-                    if !sync.isBusy, sync.revision == revision { sync.shown = value }
-                } catch {
-                    continue  // keep the last value; a lost connection ends the loop
-                }
+    private func run(_ client: any LightroomConnection, _ operation: @escaping () async throws -> Void) {
+        Task {
+            do {
+                try await operation()
+            } catch {
+                // Errors after a disconnect are expected.
+                if self.client === client { self.error = error.localizedDescription }
             }
-            guard self.client === client else { return }
-            let latest = syncs.compactMapValues(\.shown)
-            if values != latest { values = latest }
+        }
+    }
+
+    /// Lightroom does not push changes, so polling is the only way to follow them.
+    private func poll(_ client: any LightroomConnection) async {
+        while self.client === client {
+            if !isSwitching { await refresh(client) }
             try? await Task.sleep(for: .seconds(1))
+        }
+    }
+
+    /// Reads all the values. Gives up if the mode is switched in the meantime.
+    private func refresh(_ client: any LightroomConnection) async {
+        let generation = generation
+        for param in Param.all {
+            let sync = syncs[param.id]!
+            let revision = sync.revision
+            guard !sync.isBusy else { continue }
+            // On failure keep the last value; a lost connection is handled by reset().
+            let reading: Double??
+            do { reading = .some(try await client.getValue(param.id)) } catch { reading = .none }
+            guard self.client === client, self.generation == generation else { return }
+            // Drop the reading if the slider was moved in the meantime.
+            if let value = reading, !sync.isBusy, sync.revision == revision { sync.shown = value }
+        }
+        let latest = syncs.compactMapValues(\.shown)
+        if values != latest { values = latest }
+    }
+
+    /// Waits until Lightroom has switched, which takes about 0.1 s.
+    /// Gives up after a while, e.g. because no photo is selected.
+    private func waitFor(_ mode: Mode, _ client: any LightroomConnection, generation: Int) async throws {
+        let deadline = ContinuousClock.now + .seconds(2)
+        while self.generation == generation, ContinuousClock.now < deadline {
+            let isGrid = try await client.getValue(Param.all[0].id) == nil
+            if isGrid == (mode == .grid) { return }
+            try await Task.sleep(for: .milliseconds(30))
         }
     }
 
@@ -114,7 +171,9 @@ final class Lightroom {
         client = nil
         status = .idle
         values = nil
-        for sync in syncs.values { sync.shown = nil }
+        generation += 1
+        isSwitching = false
+        for sync in syncs.values { sync.invalidate() }
         if let activity { ProcessInfo.processInfo.endActivity(activity) }
         activity = nil
     }

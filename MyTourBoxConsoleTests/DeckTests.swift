@@ -129,26 +129,50 @@ struct SettingsTests {
     }
 
     @Test func defaults() {
-        let action = { Settings.default.action(for: TourBoxEvent(code: $0)) }
+        let action = { Settings.default.action(for: TourBoxEvent(code: $0), in: .edit) }
         #expect(action(0x10) == .focusUp)
         #expect(action(0x90) == nil)  // release
         #expect(action(0x44) == .changeValue(1))
         #expect(action(0x0F) == .changeValue(-5))
         #expect(action(0x2A) == .resetValue)
-        #expect(action(0x22) == nil)  // null
+        #expect(action(0x01) == .toggleMode)
+        #expect(action(0x22) == .showGrid)
+        #expect(action(0x23) == .showEdit)
+        #expect(action(0x00) == nil)  // null
         #expect(action(0x7F) == nil)  // unknown code
+    }
+
+    @Test func gridDefaults() {
+        let action = { Settings.default.action(for: TourBoxEvent(code: $0), in: .grid) }
+        #expect(action(0x01) == .toggleMode)
+        #expect(action(0x22) == .showGrid)
+        #expect(action(0x23) == .showEdit)
+        #expect(action(0x12) == .previousPhoto)
+        #expect(action(0x44) == .nextPhoto)
+        #expect(action(0x2A) == nil)
+    }
+
+    @Test func gridBindingsAreOptional() throws {
+        let c1 = TourBoxEvent(code: 0x22)
+        let old = try parse("{ keyBindings: { c1: null } }")
+        #expect(old.action(for: c1, in: .edit) == nil)
+        #expect(old.action(for: c1, in: .grid) == .showGrid)
+        let new = try parse("{ keyBindings: {}, gridKeyBindings: { c1: 'nextPhoto' } }")
+        #expect(new.action(for: c1, in: .grid) == .nextPhoto)
+        #expect(new.action(for: TourBoxEvent(code: 0x01), in: .grid) == nil)
     }
 
     @Test func defaultFileListsEveryInput() {
         for input in TourBoxInput.allCases {
-            #expect(Settings.defaultFile.contains("\"\(input.rawValue)\":"))
+            // Once for each mode.
+            #expect(Settings.defaultFile.components(separatedBy: "\"\(input.rawValue)\":").count == 3)
         }
     }
 
     @Test func readsJSON5() throws {
         let settings = try parse("{ /* comment */ keyBindings: { c1: 'focusLeft', }, } // end")
-        #expect(settings.action(for: TourBoxEvent(code: 0x22)) == .focusLeft)
-        #expect(settings.action(for: TourBoxEvent(code: 0x10)) == nil)
+        #expect(settings.action(for: TourBoxEvent(code: 0x22), in: .edit) == .focusLeft)
+        #expect(settings.action(for: TourBoxEvent(code: 0x10), in: .edit) == nil)
     }
 
     @Test func explainsMistakes() throws {
@@ -191,6 +215,102 @@ struct ActionTests {
         #expect(lightroom.focused == "Contrast2012")
         lightroom.perform(.focusRight)
         #expect(lightroom.focused == "Tint")
+    }
+}
+
+/// Fake Lightroom app that switches views a little after answering, like the real one.
+final class FakeConnection: LightroomConnection {
+    var onClose: (() -> Void)?
+    var isGrid = false
+    var hasPhoto = true
+    var photo = 0.0
+    var commands: [LightroomCommand] = []
+
+    func connect() async throws {}
+    func close() { onClose?() }
+    func getValue(_ parameter: String) async throws -> Double? { isGrid ? nil : photo }
+    func adjust(_ parameter: String, by delta: Double) async throws {}
+
+    func perform(_ command: LightroomCommand) async throws {
+        commands.append(command)
+        switch command {
+        case .nextPhoto: photo += 1
+        case .previousPhoto: photo -= 1
+        case .showGrid, .showLoupe:
+            Task {
+                try? await Task.sleep(for: .milliseconds(80))
+                isGrid = command == .showGrid || !hasPhoto
+            }
+        }
+    }
+}
+
+struct ModeTests {
+    private func connect(_ fake: FakeConnection) async throws -> Lightroom {
+        let lightroom = Lightroom()
+        await lightroom.connect(fake)
+        try await wait { lightroom.values != nil }
+        return lightroom
+    }
+
+    private func wait(_ condition: () -> Bool) async throws {
+        let deadline = ContinuousClock.now + .seconds(5)
+        while !condition() {
+            try #require(ContinuousClock.now < deadline)
+            try await Task.sleep(for: .milliseconds(5))
+        }
+    }
+
+    @Test func selectsPhotoInGridAndEditsIt() async throws {
+        let fake = FakeConnection()
+        let lightroom = try await connect(fake)
+        #expect(lightroom.mode == .edit)
+
+        lightroom.perform(.toggleMode)
+        #expect(lightroom.mode == .grid)
+        // The old values must not come back while Lightroom is still switching.
+        for _ in 0..<30 {
+            try await Task.sleep(for: .milliseconds(5))
+            #expect(lightroom.mode == .grid)
+        }
+        lightroom.perform(.nextPhoto)
+        try await wait { fake.photo == 1 }
+        lightroom.perform(.toggleMode)
+        try await wait { lightroom.mode == .edit }
+        #expect(lightroom.values?["Exposure2012"] == 1)
+        #expect(fake.commands == [.showGrid, .nextPhoto, .showLoupe])
+        lightroom.disconnect()
+    }
+
+    @Test func showingTheCurrentModeKeepsIt() async throws {
+        let fake = FakeConnection()
+        let lightroom = try await connect(fake)
+        lightroom.perform(.showEdit)
+        #expect(lightroom.mode == .edit)
+        lightroom.perform(.showGrid)
+        lightroom.perform(.showGrid)
+        #expect(lightroom.mode == .grid)
+        lightroom.disconnect()
+    }
+
+    @Test func photosCannotBeChangedInEditMode() async throws {
+        let fake = FakeConnection()
+        let lightroom = try await connect(fake)
+        lightroom.perform(.nextPhoto)
+        try await Task.sleep(for: .milliseconds(50))
+        #expect(fake.commands.isEmpty)
+        lightroom.disconnect()
+    }
+
+    @Test func staysInGridWithoutPhoto() async throws {
+        let fake = FakeConnection()
+        fake.isGrid = true
+        fake.hasPhoto = false
+        let lightroom = try await connect(fake)
+        lightroom.perform(.showEdit)
+        try await Task.sleep(for: .milliseconds(200))
+        #expect(lightroom.mode == .grid)
+        lightroom.disconnect()
     }
 }
 

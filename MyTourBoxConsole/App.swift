@@ -14,7 +14,7 @@ struct MyTourBoxConsoleApp: App {
             let (settings, error) = Self.loadSettings()
             settingsError = error
             tourBox.onInput = { event in
-                if let action = settings.action(for: event) { lightroom.perform(action) }
+                if let action = settings.action(for: event, in: lightroom.mode) { lightroom.perform(action) }
             }
             tourBox.start()
         } else {
@@ -98,8 +98,11 @@ struct ContentView: View {
             intro
         } else if let values = lightroom.values {
             if values.isEmpty {
-                Text("Not in edit mode. Open a single photo in Lightroom.")
-                    .foregroundStyle(Color.deckTextMuted)
+                VStack(spacing: 10) {
+                    Label("Grid mode", systemImage: "square.grid.3x3").font(.title2).foregroundStyle(.white)
+                    Text("Select a photo in Lightroom, then switch to edit mode.")
+                        .foregroundStyle(Color.deckTextMuted)
+                }
             } else {
                 ParamGrid(lightroom: lightroom)
             }

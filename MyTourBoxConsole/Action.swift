@@ -5,12 +5,17 @@ enum Action: Equatable {
     case resetValue
     /// Moves the focused slider by this many steps.
     case changeValue(Int)
+    case toggleMode, showGrid, showEdit
+    /// Select another photo. These only work in grid mode.
+    case nextPhoto, previousPhoto
 }
 
 extension Action: Decodable {
     private static let named: [String: Action] = [
         "focusUp": .focusUp, "focusDown": .focusDown, "focusLeft": .focusLeft, "focusRight": .focusRight,
         "resetValue": .resetValue,
+        "toggleMode": .toggleMode, "showGrid": .showGrid, "showEdit": .showEdit,
+        "nextPhoto": .nextPhoto, "previousPhoto": .previousPhoto,
     ]
 
     private enum CodingKeys: CodingKey { case changeValue }
@@ -37,6 +42,11 @@ extension Lightroom {
         case .focusRight: moveFocus(.right)
         case .resetValue: resetFocused()
         case .changeValue(let steps): nudgeFocused(steps: steps)
+        case .toggleMode: show(mode == .grid ? .edit : .grid)
+        case .showGrid: show(.grid)
+        case .showEdit: show(.edit)
+        case .nextPhoto: selectPhoto(.nextPhoto)
+        case .previousPhoto: selectPhoto(.previousPhoto)
         }
     }
 }

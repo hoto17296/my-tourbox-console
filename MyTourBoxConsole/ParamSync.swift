@@ -24,6 +24,13 @@ final class ParamSync {
 
     var isBusy: Bool { isSyncing || isDragging }
 
+    /// Forgets the value, which belongs to a photo that is being closed. Stops a running sync.
+    func invalidate() {
+        shown = nil
+        target = nil
+        isDragging = false
+    }
+
     /// Moves Lightroom's value to `target`, reading it back after each change.
     /// Keeps chasing if `target` changes meanwhile, e.g. during a drag.
     func run(_ client: any Adjuster) async throws {
