@@ -79,6 +79,21 @@ The TourBox key bindings can be changed in `$XDG_CONFIG_HOME/my-tourbox-console/
 - Each of the three blocks can be left out. Inputs that are not listed do nothing.
 - If the file has a mistake, the app shows an error and uses the default key bindings.
 
+`haptics` sets how strongly TourBox vibrates when a control is turned:
+
+```json5
+{
+  "bindings": { /* ... */ },
+  "haptics": {
+    "default": { "knob": "weak", "scroll": "off", "dial": "strong" },
+    "grid": { "knob": "off" },
+  },
+}
+```
+
+- The controls are `knob`, `scroll` and `dial`. The strengths are `"off"`, `"weak"` and `"strong"`.
+- `edit` and `grid` take precedence over `default`, as in `bindings`. Everything that is not listed is off.
+
 Version 0.2 and older used a different format (`keyBindings`) and other names, which are no longer read. To start again with the defaults, delete the file and restart the app.
 
 | Input | Names |
@@ -117,6 +132,8 @@ xcodebuild -scheme MyTourBoxConsole -derivedDataPath build test
 # Build "build/Build/Products/Release/My TourBox Console.app"
 xcodebuild -scheme MyTourBoxConsole -derivedDataPath build -configuration Release build
 ```
+
+If the app says it is connected but gets no input from TourBox, look for a second "My TourBox Console" process in Activity Monitor. Xcode previews leave one running, and macOS then passes no TourBox data to the app. Quit that process and restart the app.
 
 The app is in Japanese or English, following the language settings of macOS. The translations are in `MyTourBoxConsole/Localizable.xcstrings`.
 

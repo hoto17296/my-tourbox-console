@@ -10,15 +10,20 @@ struct MyTourBoxConsoleApp: App {
     init() {
         let tourBox = TourBox()
         let lightroom = Lightroom()
-        // Unit tests run inside the app; keep them away from the device and the user's settings.
-        if ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] == nil {
+        // Unit tests and previews run inside the app; keep them away from the device and the user's settings.
+        let environment = ProcessInfo.processInfo.environment
+        if environment["XCTestConfigurationFilePath"] == nil, environment["XCODE_RUNNING_FOR_PREVIEWS"] != "1" {
             let (settings, error) = Self.loadSettings()
             self.settings = settings
             settingsError = error
             tourBox.onInput = { event in
                 if let action = settings.action(for: event, in: lightroom.mode) { lightroom.perform(action) }
             }
+            tourBox.haptics = settings.haptics(in: lightroom.mode)
             tourBox.start()
+            Task {
+                for await haptics in Observations({ settings.haptics(in: lightroom.mode) }) { tourBox.haptics = haptics }
+            }
         } else {
             settings = .default
             settingsError = nil

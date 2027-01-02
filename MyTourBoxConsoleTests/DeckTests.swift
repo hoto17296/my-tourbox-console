@@ -250,6 +250,43 @@ struct SettingsTests {
         #expect(try #require(errorDetail("{\n  \"bindings\": {\n    \"edit\" null\n  }\n}")).contains("line 3"))
     }
 
+    @Test func hapticsOfModesTakePrecedence() throws {
+        let settings = try parse("""
+            { bindings: {}, haptics: {
+                default: { knob: 'weak', dial: 'strong' },
+                grid: { knob: 'off', scroll: 'weak' },
+            } }
+            """)
+        let strengths = { mode in Haptics.Control.allCases.map { settings.haptics(in: mode)[$0] } }
+        #expect(strengths(.edit) == [.weak, .off, .strong])
+        #expect(strengths(.grid) == [.off, .weak, .strong])
+    }
+
+    @Test func hapticsAreOffByDefault() throws {
+        #expect(Settings.default.haptics(in: .edit) == Haptics())
+        #expect(try parse("{ bindings: {} }").haptics(in: .grid) == Haptics())
+    }
+
+    @Test func explainsMistakesInHaptics() throws {
+        #expect(try #require(errorDetail("{ bindings: {}, haptics: { gird: {} } }")).contains("gird"))
+        #expect(try #require(errorDetail("{ bindings: {}, haptics: { edit: { tall: 'weak' } } }")).contains("tall"))
+        let strength = try #require(errorDetail("{ bindings: {}, haptics: { edit: { knob: 'max' } } }"))
+        #expect(strength.contains("max") && strength.contains("knob"))
+    }
+
+    @Test func hapticsPackets() {
+        var haptics = Haptics()
+        let off = haptics.packets
+        #expect(off.map(\.count) == [20, 20, 20, 20, 14])
+        haptics[.knob] = .weak
+        haptics[.scroll] = .strong
+        haptics[.dial] = .strong
+        let bytes = haptics.packets.flatMap { $0 }
+        let changed = zip(off.flatMap { $0 }, bytes).enumerated().filter { $1.0 != $1.1 }.map(\.offset)
+        #expect(changed == [4, 14, 24])
+        #expect([bytes[4], bytes[14], bytes[24]] == [0x04, 0x08, 0x08])
+    }
+
     @Test func fileLocation() {
         let path = { Settings.fileURL(environment: $0).path }
         let fallback = URL.homeDirectory.path + "/.config/my-tourbox-console/settings.json"

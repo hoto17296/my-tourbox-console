@@ -2,10 +2,15 @@ import Foundation
 
 /// User settings, read from a JSON5 file.
 struct Settings: Decodable {
-    /// "default" applies in every mode. The bindings of a mode take precedence, including null.
-    private enum Section: String { case `default`, edit, grid }
+    /// "default" applies in every mode. The entries of a mode take precedence, including null.
+    private enum Section: String {
+        case `default`, edit, grid
+
+        init(_ mode: Lightroom.Mode) { self = mode == .grid ? .grid : .edit }
+    }
 
     private let bindings: [Section: [TourBoxInput: Action?]]
+    private let haptics: [Section: [Haptics.Control: Haptics.Strength]]
 
     func action(for event: TourBoxEvent, in mode: Lightroom.Mode) -> Action? {
         guard !event.isRelease, let input = event.input else { return nil }
@@ -13,16 +18,23 @@ struct Settings: Decodable {
     }
 
     func action(for input: TourBoxInput, in mode: Lightroom.Mode) -> Action? {
-        let section: Section = mode == .grid ? .grid : .edit
-        return (bindings[section]?[input] ?? bindings[.default]?[input]) ?? nil
+        (bindings[Section(mode)]?[input] ?? bindings[.default]?[input]) ?? nil
     }
 
-    private enum CodingKeys: CodingKey { case bindings }
+    func haptics(in mode: Lightroom.Mode) -> Haptics {
+        var result = Haptics()
+        for control in Haptics.Control.allCases {
+            result[control] = haptics[Section(mode)]?[control] ?? haptics[.default]?[control] ?? .off
+        }
+        return result
+    }
+
+    private enum CodingKeys: CodingKey { case bindings, haptics }
 
     init(from decoder: any Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
-        func unknown(_ message: String) -> DecodingError {
-            .dataCorruptedError(forKey: .bindings, in: container, debugDescription: message)
+        func unknown(_ message: String, in key: CodingKeys = .bindings) -> DecodingError {
+            .dataCorruptedError(forKey: key, in: container, debugDescription: message)
         }
         var bindings: [Section: [TourBoxInput: Action?]] = [:]
         for (sectionName, actions) in try container.decode([String: [String: Action?]].self, forKey: .bindings) {
@@ -37,6 +49,24 @@ struct Settings: Decodable {
             }
         }
         self.bindings = bindings
+
+        var haptics: [Section: [Haptics.Control: Haptics.Strength]] = [:]
+        let sections = try container.decodeIfPresent([String: [String: String]].self, forKey: .haptics) ?? [:]
+        for (sectionName, strengths) in sections {
+            guard let section = Section(rawValue: sectionName) else {
+                throw unknown("Unknown mode \"\(sectionName)\"", in: .haptics)
+            }
+            for (name, value) in strengths {
+                guard let control = Haptics.Control(rawValue: name) else {
+                    throw unknown("Unknown control \"\(name)\" in \"\(sectionName)\"", in: .haptics)
+                }
+                guard let strength = Haptics.Strength(rawValue: value) else {
+                    throw unknown("Unknown strength \"\(value)\" for \"\(name)\" in \"\(sectionName)\"", in: .haptics)
+                }
+                haptics[section, default: [:]][control] = strength
+            }
+        }
+        self.haptics = haptics
     }
 
     init(json5 data: Data) throws {
@@ -150,6 +180,16 @@ struct Settings: Decodable {
 
               "knob.right": "photo.next",
               "knob.left": "photo.prev",
+            },
+          },
+
+          // How strongly TourBox vibrates when a control is turned: "off", "weak" or "strong".
+          // "edit" and "grid" can be added here too, and take precedence over "default".
+          "haptics": {
+            "default": {
+              "knob": "off",
+              "scroll": "off",
+              "dial": "off",
             },
           },
         }

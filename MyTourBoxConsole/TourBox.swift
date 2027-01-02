@@ -9,25 +9,23 @@ final class TourBox: NSObject {
     private(set) var isReady = false
     private(set) var events: [TourBoxEvent] = []  // newest first
     @ObservationIgnored var onInput: ((TourBoxEvent) -> Void)?
+    /// Can be changed at any time.
+    @ObservationIgnored var haptics = Haptics() {
+        didSet { if isReady, haptics != oldValue { Task { await sendHaptics() } } }
+    }
 
     @ObservationIgnored private var central: CBCentralManager!
     @ObservationIgnored private var peripheral: CBPeripheral?
     @ObservationIgnored private var writeCharacteristic: CBCharacteristic?
+    @ObservationIgnored private var isSendingHaptics = false
 
     private static let maxEvents = 200
     private static let service = CBUUID(string: "FFF0")
     private static let notify = CBUUID(string: "FFF1")
     private static let write = CBUUID(string: "FFF2")
 
-    // The device sends no input until it has received these packets.
+    // The device sends no input until it has received this and the packets of `Haptics`.
     private static let unlock = Data([0x55, 0x00, 0x07, 0x88, 0x94, 0x00, 0x1A, 0xFE])
-    private static let config: [Data] = [
-        [0xB5, 0x00, 0x5D, 0x04, 0x00, 0x05, 0x00, 0x06, 0x00, 0x07, 0x00, 0x08, 0x00, 0x09, 0x00, 0x0B, 0x00, 0x0C, 0x00, 0x0D],
-        [0x00, 0x0E, 0x00, 0x0F, 0x00, 0x26, 0x00, 0x27, 0x00, 0x28, 0x00, 0x29, 0x00, 0x3B, 0x00, 0x3C, 0x00, 0x3D, 0x00, 0x3E],
-        [0x00, 0x3F, 0x00, 0x40, 0x00, 0x41, 0x00, 0x42, 0x00, 0x43, 0x00, 0x44, 0x00, 0x45, 0x00, 0x46, 0x00, 0x47, 0x00, 0x48],
-        [0x00, 0x49, 0x00, 0x4A, 0x00, 0x4B, 0x00, 0x4C, 0x00, 0x4D, 0x00, 0x4E, 0x00, 0x4F, 0x00, 0x50, 0x00, 0x51, 0x00, 0x52],
-        [0x00, 0x53, 0x00, 0x54, 0x00, 0xA8, 0x00, 0xA9, 0x00, 0xAA, 0x00, 0xAB, 0x00, 0xFE],
-    ].map { Data($0) }
 
     func start() {
         central = CBCentralManager(delegate: self, queue: .main)
@@ -55,13 +53,26 @@ final class TourBox: NSObject {
         try? await Task.sleep(for: .milliseconds(100))
         peripheral.writeValue(Self.unlock, for: characteristic, type: .withoutResponse)
         try? await Task.sleep(for: .milliseconds(500))
-        for packet in Self.config {
-            peripheral.writeValue(packet, for: characteristic, type: .withoutResponse)
-            try? await Task.sleep(for: .milliseconds(10))
-        }
+        await sendHaptics()
         guard peripheral.state == .connected else { return }
         isReady = true
         status = String(localized: "Connected to \(peripheral.name ?? "TourBox")")
+    }
+
+    /// Sends one message at a time, because its packets must not mix with those of another.
+    private func sendHaptics() async {
+        guard !isSendingHaptics else { return }  // the loop below sends the latest value
+        isSendingHaptics = true
+        defer { isSendingHaptics = false }
+        var sent: Haptics
+        repeat {
+            sent = haptics
+            for packet in sent.packets {
+                guard let peripheral, let writeCharacteristic, peripheral.state == .connected else { return }
+                peripheral.writeValue(packet, for: writeCharacteristic, type: .withoutResponse)
+                try? await Task.sleep(for: .milliseconds(10))
+            }
+        } while sent != haptics
     }
 
     private func fail(_ message: LocalizedStringResource, _ error: Error?) {
