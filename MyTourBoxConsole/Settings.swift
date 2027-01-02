@@ -92,38 +92,38 @@ struct Settings: Decodable {
           // The "TourBox Input Monitor" window shows the name of each input.
           "bindings": {
             "default": {
-              "dpad.up": null,
-              "dpad.down": null,
-              "dpad.left": null,
-              "dpad.right": null,
+              "up.click": null,
+              "down.click": null,
+              "left.click": null,
+              "right.click": null,
 
               "scroll.up": null,
               "scroll.down": null,
-              "scroll.press": null,
+              "scroll.click": null,
 
               "knob.right": null,
               "knob.left": null,
-              "knob.press": null,
+              "knob.click": null,
 
               "dial.right": "photo.next",
               "dial.left": "photo.prev",
-              "dial.press": null,
+              "dial.click": null,
 
-              "tall": null,
-              "short": null,
-              "top": "flag.toggleReject",
-              "side": "mode.toggle",
+              "tall.click": null,
+              "short.click": null,
+              "top.click": "flag.toggleReject",
+              "side.click": "mode.toggle",
 
-              "c1": "mode.grid",
-              "c2": "mode.edit",
-              "tour": null,
+              "c1.click": "mode.grid",
+              "c2.click": "mode.edit",
+              "tour.click": null,
             },
 
             "edit": {
-              "dpad.up": "focus.up",
-              "dpad.down": "focus.down",
-              "dpad.left": "focus.left",
-              "dpad.right": "focus.right",
+              "up.click": "focus.up",
+              "down.click": "focus.down",
+              "left.click": "focus.left",
+              "right.click": "focus.right",
 
               "scroll.up": "focus.up",
               "scroll.down": "focus.down",
@@ -131,12 +131,12 @@ struct Settings: Decodable {
               "knob.right": { "value.change": 1 },
               "knob.left": { "value.change": -1 },
 
-              "tour": "value.reset",
+              "tour.click": "value.reset",
             },
 
             "grid": {
-              "dpad.left": "photo.prev",
-              "dpad.right": "photo.next",
+              "left.click": "photo.prev",
+              "right.click": "photo.next",
 
               "scroll.up": "photo.up",
               "scroll.down": "photo.down",

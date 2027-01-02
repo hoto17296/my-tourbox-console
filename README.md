@@ -57,13 +57,13 @@ The TourBox key bindings can be changed in `$XDG_CONFIG_HOME/my-tourbox-console/
     // In every mode
     "default": {
       "dial.right": "photo.next",
-      "side": "mode.toggle",
-      "top": "flag.toggleReject",
+      "side.click": "mode.toggle",
+      "top.click": "flag.toggleReject",
     },
     // Only in edit mode
     "edit": {
       "knob.right": { "value.change": 1 },
-      "top": null,
+      "top.click": null,
     },
     // Only in grid mode
     "grid": {
@@ -73,7 +73,7 @@ The TourBox key bindings can be changed in `$XDG_CONFIG_HOME/my-tourbox-console/
 }
 ```
 
-- `edit` and `grid` take precedence over `default`. In this example, `top` does nothing in edit mode.
+- `edit` and `grid` take precedence over `default`. In this example, `top.click` does nothing in edit mode.
 - Each of the three blocks can be left out. Inputs that are not listed do nothing.
 - If the file has a mistake, the app shows an error and uses the default key bindings.
 
@@ -81,11 +81,11 @@ Version 0.2 and older used a different format (`keyBindings`) and other names, w
 
 | Input | Names |
 |---|---|
-| D-pad | `dpad.up`, `dpad.down`, `dpad.left`, `dpad.right` |
-| Scroll | `scroll.up`, `scroll.down`, `scroll.press` |
-| Knob | `knob.right`, `knob.left`, `knob.press` |
-| Dial | `dial.right`, `dial.left`, `dial.press` |
-| Buttons | `tall`, `short`, `top`, `side`, `c1`, `c2`, `tour` |
+| Scroll | `scroll.up`, `scroll.down`, `scroll.click` |
+| Knob | `knob.right`, `knob.left`, `knob.click` |
+| Dial | `dial.right`, `dial.left`, `dial.click` |
+| D-pad | `up.click`, `down.click`, `left.click`, `right.click` |
+| Buttons | `tall.click`, `short.click`, `top.click`, `side.click`, `c1.click`, `c2.click`, `tour.click` |
 
 To find the name of an input, open Window > TourBox Input Monitor and press it.
 

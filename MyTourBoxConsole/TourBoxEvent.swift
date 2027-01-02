@@ -2,12 +2,12 @@ import Foundation
 
 /// The TourBox controls. Raw values are the key names in settings.json.
 enum TourBoxInput: String, CaseIterable {
-    case up = "dpad.up", down = "dpad.down", left = "dpad.left", right = "dpad.right"
-    case scrollUp = "scroll.up", scrollDown = "scroll.down", scrollPress = "scroll.press"
-    case knobRight = "knob.right", knobLeft = "knob.left", knobPress = "knob.press"
-    case dialRight = "dial.right", dialLeft = "dial.left", dialPress = "dial.press"
-    case tall, short, top, side
-    case c1, c2, tour
+    case up = "up.click", down = "down.click", left = "left.click", right = "right.click"
+    case scrollUp = "scroll.up", scrollDown = "scroll.down", scrollClick = "scroll.click"
+    case knobRight = "knob.right", knobLeft = "knob.left", knobClick = "knob.click"
+    case dialRight = "dial.right", dialLeft = "dial.left", dialClick = "dial.click"
+    case tall = "tall.click", short = "short.click", top = "top.click", side = "side.click"
+    case c1 = "c1.click", c2 = "c2.click", tour = "tour.click"
 
     var code: UInt8 {
         switch self {
@@ -17,13 +17,13 @@ enum TourBoxInput: String, CaseIterable {
         case .right: 0x13
         case .scrollUp: 0x49
         case .scrollDown: 0x09
-        case .scrollPress: 0x0A
+        case .scrollClick: 0x0A
         case .knobRight: 0x44
         case .knobLeft: 0x04
-        case .knobPress: 0x37
+        case .knobClick: 0x37
         case .dialRight: 0x4F
         case .dialLeft: 0x0F
-        case .dialPress: 0x38
+        case .dialClick: 0x38
         case .tall: 0x00
         case .short: 0x03
         case .top: 0x02
