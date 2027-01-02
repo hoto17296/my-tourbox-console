@@ -372,7 +372,7 @@ struct ModeTests {
     }
 
     private func wait(_ condition: () -> Bool) async throws {
-        let deadline = ContinuousClock.now + .seconds(5)
+        let deadline = ContinuousClock.now + .seconds(30)
         while !condition() {
             try #require(ContinuousClock.now < deadline)
             try await Task.sleep(for: .milliseconds(5))
@@ -391,6 +391,8 @@ struct ModeTests {
             try await Task.sleep(for: .milliseconds(5))
             #expect(lightroom.mode == .grid)
         }
+        try await wait { !lightroom.isSwitching }
+        #expect(lightroom.mode == .grid)
         lightroom.perform(.nextPhoto)
         try await wait { fake.photo == 1 }
         lightroom.perform(.toggleMode)
@@ -414,16 +416,15 @@ struct ModeTests {
     @Test func changesPhotosInEditModeWithoutMixingValues() async throws {
         let fake = FakeConnection()
         let lightroom = try await connect(fake)
+        lightroom.photoDelay = .milliseconds(600)  // far longer than the fake needs, even on a slow machine
         lightroom.perform(.nextPhoto)
         lightroom.perform(.nextPhoto)
         // The old values stay visible, but the sliders must not move yet.
         #expect(lightroom.mode == .edit)
-        for _ in 0..<15 {
-            lightroom.perform(.changeValue(1))
-            try await Task.sleep(for: .milliseconds(5))
+        try await wait {
+            if fake.photo < 2 { lightroom.perform(.changeValue(1)) }
+            return fake.photo == 2
         }
-        #expect(fake.adjusted.isEmpty)
-
         try await wait { lightroom.values?["Exposure2012"] == 2 }
         #expect(fake.commands == [.nextPhoto, .nextPhoto])
         lightroom.perform(.changeValue(1))

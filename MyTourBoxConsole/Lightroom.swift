@@ -21,7 +21,10 @@ final class Lightroom {
 
     /// Counts switches of the mode or photo so that values read before a switch can be dropped.
     @ObservationIgnored private var generation = 0
-    @ObservationIgnored private var isSwitching = false
+    @ObservationIgnored private(set) var isSwitching = false
+
+    /// Lightroom still gives the old values for about 20 ms after it has answered a change of the photo.
+    @ObservationIgnored var photoDelay = Duration.milliseconds(100)
 
     @ObservationIgnored var pressArrow: (LightroomKeys.Arrow) async throws -> Void
     @ObservationIgnored var chooseMenuItem: (LightroomKeys.MenuItem) throws -> Void
@@ -93,8 +96,7 @@ final class Lightroom {
         run(client) {
             defer { self.endSwitching(generation) }
             try await client.perform(command)
-            // Lightroom still gives the old values for about 20 ms after it has answered.
-            try await Task.sleep(for: .milliseconds(100))
+            try await Task.sleep(for: self.photoDelay)
             try await self.waitFor(.edit, client, generation: generation)
             guard self.client === client, self.generation == generation else { return }
             await self.refresh(client)
