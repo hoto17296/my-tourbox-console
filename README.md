@@ -18,6 +18,8 @@ Requires macOS 27 or later on a Mac with Apple silicon.
 
 The sidebar shows the connections to TourBox Elite and Lightroom. The button in the title bar (control-command-S) shrinks it to icons. Click an icon to expand it again.
 
+"Show Bindings" under TourBox Elite opens a window with a picture of the device. Move the pointer over a button to see what it does in each mode.
+
 ## Modes
 
 - **Edit mode**: a single photo is open in Lightroom, and TourBox moves the sliders.

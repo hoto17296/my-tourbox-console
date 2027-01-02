@@ -9,6 +9,10 @@ struct Settings: Decodable {
 
     func action(for event: TourBoxEvent, in mode: Lightroom.Mode) -> Action? {
         guard !event.isRelease, let input = event.input else { return nil }
+        return action(for: input, in: mode)
+    }
+
+    func action(for input: TourBoxInput, in mode: Lightroom.Mode) -> Action? {
         let section: Section = mode == .grid ? .grid : .edit
         return (bindings[section]?[input] ?? bindings[.default]?[input]) ?? nil
     }
@@ -50,6 +54,9 @@ struct Settings: Decodable {
             ?? URL.homeDirectory.appending(path: ".config")
         return config.appending(path: "my-tourbox-console/settings.json")
     }
+
+    /// The path of a file for display, with the home directory shortened to "~".
+    static func displayPath(of url: URL) -> String { (url.path as NSString).abbreviatingWithTildeInPath }
 
     /// Reads the file, creating it with the defaults if it does not exist.
     static func load(from url: URL) throws -> Settings {

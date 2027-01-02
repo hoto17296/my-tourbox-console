@@ -13,4 +13,5 @@ extension Color {
     static let deckTextMuted = Color(hex: 0xA0A0A0)
     static let deckThumb = Color(hex: 0xE8E8E8)
     static let deckAccent = Color(hex: 0x378EF0)
+    static let deckAccentDark = Color(hex: 0x2B5A8C)
 }

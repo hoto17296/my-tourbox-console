@@ -259,6 +259,11 @@ struct SettingsTests {
         #expect(path(["XDG_CONFIG_HOME": "relative"]) == fallback)
     }
 
+    @Test func shortensHomeDirectory() {
+        #expect(Settings.displayPath(of: URL.homeDirectory.appending(path: ".config/a.json")) == "~/.config/a.json")
+        #expect(Settings.displayPath(of: URL(filePath: "/etc/a.json")) == "/etc/a.json")
+    }
+
     @Test func createsFileOnlyWhenMissing() throws {
         let root = URL.temporaryDirectory.appending(path: UUID().uuidString)
         defer { try? FileManager.default.removeItem(at: root) }
@@ -461,5 +466,31 @@ struct ConnectionTests {
         await lightroom.connect(client)
         #expect(lightroom.status == .idle)
         #expect(lightroom.error != nil)
+    }
+}
+
+struct BindingsViewTests {
+    @Test func everyInputBelongsToOneControl() {
+        let inputs = TourBoxControl.allCases.flatMap(\.inputs)
+        #expect(inputs.count == TourBoxInput.allCases.count)
+        #expect(Set(inputs) == Set(TourBoxInput.allCases))
+    }
+
+    @Test func drawingHasEveryControl() {
+        let shapes = TourBoxDrawing.elite.items.filter(\.isShape)
+        #expect(shapes.count == TourBoxControl.allCases.count)
+        #expect(Set(shapes.compactMap(\.control)) == Set(TourBoxControl.allCases))
+        #expect(TourBoxDrawing.elite.items.allSatisfy { TourBoxDrawing.elite.viewBox.contains($0.path.boundingRect) })
+    }
+
+    @Test func findsControlAtPoint() {
+        let drawing = TourBoxDrawing.elite
+        for item in drawing.items where item.isShape {
+            let bounds = item.path.boundingRect
+            #expect(drawing.control(at: CGPoint(x: bounds.midX, y: bounds.midY)) == item.control)
+        }
+        #expect(drawing.control(at: CGPoint(x: 404, y: 467)) == nil)  // between the D-pad buttons
+        #expect(drawing.control(at: CGPoint(x: 375, y: 372)) == .knob)  // next to the Tour button
+        #expect(drawing.control(at: .zero) == nil)
     }
 }

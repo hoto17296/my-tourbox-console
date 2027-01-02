@@ -4,6 +4,7 @@ import SwiftUI
 struct MyTourBoxConsoleApp: App {
     @State private var tourBox: TourBox
     @State private var lightroom: Lightroom
+    private let settings: Settings
     private let settingsError: String?
 
     init() {
@@ -12,12 +13,14 @@ struct MyTourBoxConsoleApp: App {
         // Unit tests run inside the app; keep them away from the device and the user's settings.
         if ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] == nil {
             let (settings, error) = Self.loadSettings()
+            self.settings = settings
             settingsError = error
             tourBox.onInput = { event in
                 if let action = settings.action(for: event, in: lightroom.mode) { lightroom.perform(action) }
             }
             tourBox.start()
         } else {
+            settings = .default
             settingsError = nil
         }
         _tourBox = State(initialValue: tourBox)
@@ -29,7 +32,7 @@ struct MyTourBoxConsoleApp: App {
         do {
             return (try Settings.load(from: url), nil)
         } catch {
-            let path = (url.path as NSString).abbreviatingWithTildeInPath
+            let path = Settings.displayPath(of: url)
             let detail = (error as? DecodingError)?.detail ?? error.localizedDescription
             let message = String(localized: "Using the default key bindings because \(path) could not be loaded. \(detail)")
             return (.default, message)
@@ -42,6 +45,12 @@ struct MyTourBoxConsoleApp: App {
         }
         .defaultSize(width: 1148, height: 540)
         .commands { FullScreenCommands() }
+
+        Window("TourBox Bindings", id: "bindings") {
+            BindingsView(settings: settings)
+        }
+        .defaultSize(width: 900, height: 540)
+        .defaultLaunchBehavior(.suppressed)
 
         Window("TourBox Input Monitor", id: "monitor") {
             InputMonitorView(tourBox: tourBox)

@@ -71,6 +71,26 @@
         }
       }
     },
+    "C1" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "C1"
+          }
+        }
+      }
+    },
+    "C2" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "C2"
+          }
+        }
+      }
+    },
     "Cancel" : {
       "localizations" : {
         "ja" : {
@@ -91,12 +111,32 @@
         }
       }
     },
+    "Change the value by %@" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "値を %@ 変更"
+          }
+        }
+      }
+    },
     "Clear" : {
       "localizations" : {
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "クリア"
+          }
+        }
+      }
+    },
+    "Click" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "クリック"
           }
         }
       }
@@ -211,6 +251,16 @@
         }
       }
     },
+    "Dial" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ダイヤル"
+          }
+        }
+      }
+    },
     "Disconnect" : {
       "localizations" : {
         "ja" : {
@@ -227,6 +277,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "切断されました。再接続を待っています…"
+          }
+        }
+      }
+    },
+    "Down" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "下"
+          }
+        }
+      }
+    },
+    "Edit mode" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "編集モード"
           }
         }
       }
@@ -301,6 +371,26 @@
         }
       }
     },
+    "Knob" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ノブ"
+          }
+        }
+      }
+    },
+    "Left" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "左"
+          }
+        }
+      }
+    },
     "Lightroom could not do this (%@)" : {
       "localizations" : {
         "ja" : {
@@ -351,8 +441,28 @@
         }
       }
     },
+    "Move the pointer over a button to see what it does." : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ボタンにマウスを重ねると、割り当てが表示されます。"
+          }
+        }
+      }
+    },
     "My TourBox Console" : {
       "shouldTranslate" : false
+    },
+    "None" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "なし"
+          }
+        }
+      }
     },
     "Not connected" : {
       "localizations" : {
@@ -394,12 +504,62 @@
         }
       }
     },
+    "Reset the value" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "値をリセット"
+          }
+        }
+      }
+    },
+    "Right" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "右"
+          }
+        }
+      }
+    },
     "Saturation" : {
       "localizations" : {
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "彩度"
+          }
+        }
+      }
+    },
+    "Scroll" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "スクロール"
+          }
+        }
+      }
+    },
+    "Scroll down" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "下に回す"
+          }
+        }
+      }
+    },
+    "Scroll up" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "上に回す"
           }
         }
       }
@@ -414,12 +574,122 @@
         }
       }
     },
+    "Select the next photo" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "次の写真を選択"
+          }
+        }
+      }
+    },
+    "Select the photo above" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "上の写真を選択"
+          }
+        }
+      }
+    },
+    "Select the photo below" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "下の写真を選択"
+          }
+        }
+      }
+    },
+    "Select the previous photo" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "前の写真を選択"
+          }
+        }
+      }
+    },
+    "Select the slider above" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "上のスライダーを選択"
+          }
+        }
+      }
+    },
+    "Select the slider below" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "下のスライダーを選択"
+          }
+        }
+      }
+    },
+    "Select the slider on the left" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "左のスライダーを選択"
+          }
+        }
+      }
+    },
+    "Select the slider on the right" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "右のスライダーを選択"
+          }
+        }
+      }
+    },
+    "Set or remove the reject flag" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "除外フラグを付ける / 外す"
+          }
+        }
+      }
+    },
     "Shadows" : {
       "localizations" : {
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "シャドウ"
+          }
+        }
+      }
+    },
+    "Short" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ショート"
+          }
+        }
+      }
+    },
+    "Show Bindings" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "割り当てを表示"
           }
         }
       }
@@ -434,6 +704,16 @@
         }
       }
     },
+    "Side" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "サイド"
+          }
+        }
+      }
+    },
     "Straighten" : {
       "localizations" : {
         "ja" : {
@@ -444,12 +724,62 @@
         }
       }
     },
+    "Switch between edit mode and grid mode" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "編集モードと一覧モードを切り替え"
+          }
+        }
+      }
+    },
+    "Switch to edit mode" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "編集モードに切り替え"
+          }
+        }
+      }
+    },
+    "Switch to grid mode" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "一覧モードに切り替え"
+          }
+        }
+      }
+    },
+    "Tall" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "トール"
+          }
+        }
+      }
+    },
     "Temp" : {
       "localizations" : {
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "色温度"
+          }
+        }
+      }
+    },
+    "The bindings are set in %@" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "割り当ては %@ で設定します"
           }
         }
       }
@@ -494,6 +824,36 @@
         }
       }
     },
+    "Top" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "トップ"
+          }
+        }
+      }
+    },
+    "Tour" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tour"
+          }
+        }
+      }
+    },
+    "TourBox Bindings" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "TourBox の割り当て"
+          }
+        }
+      }
+    },
     "TourBox Input Monitor" : {
       "localizations" : {
         "ja" : {
@@ -520,6 +880,36 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "TourBox のサービスが見つかりません"
+          }
+        }
+      }
+    },
+    "Turn left" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "左に回す"
+          }
+        }
+      }
+    },
+    "Turn right" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "右に回す"
+          }
+        }
+      }
+    },
+    "Up" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "上"
           }
         }
       }

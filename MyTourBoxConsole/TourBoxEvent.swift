@@ -35,6 +35,14 @@ enum TourBoxInput: String, CaseIterable {
     }
 }
 
+/// The parts of TourBox that can be operated. Raw values are the first part of the input names,
+/// and the IDs in TourBoxElite.svg.
+enum TourBoxControl: String, CaseIterable {
+    case side, scroll, top, c1, c2, tour, knob, dial, up, down, left, right, tall, short
+
+    var inputs: [TourBoxInput] { TourBoxInput.allCases.filter { $0.rawValue.hasPrefix(rawValue + ".") } }
+}
+
 /// One input from the device. TourBox sends a single byte per input.
 struct TourBoxEvent: Identifiable {
     let id = UUID()

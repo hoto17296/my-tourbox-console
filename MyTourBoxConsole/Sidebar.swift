@@ -6,12 +6,17 @@ struct Sidebar: View {
     let lightroom: Lightroom
     @Binding var isCompact: Bool
 
+    @Environment(\.openWindow) private var openWindow
+
     var body: some View {
         ScrollView {
             VStack(spacing: isCompact ? 4 : 10) {
                 SidebarItem(
                     title: "TourBox Elite", icon: "dial.medium", color: tourBox.isReady ? .green : .orange,
-                    status: tourBox.isReady ? String(localized: "Connected") : tourBox.status, isCompact: $isCompact)
+                    status: tourBox.isReady ? String(localized: "Connected") : tourBox.status, isCompact: $isCompact
+                ) {
+                    Button("Show Bindings") { openWindow(id: "bindings") }.controlSize(.small)
+                }
                 SidebarItem(
                     title: "Lightroom", icon: "photo", color: lightroomColor, status: lightroomStatus,
                     isCompact: $isCompact
@@ -92,12 +97,6 @@ struct SidebarItem<Actions: View>: View {
     }
 
     private var dot: some View { Circle().fill(color).frame(width: 8, height: 8) }
-}
-
-extension SidebarItem where Actions == EmptyView {
-    init(title: String, icon: String, color: Color, status: String, isCompact: Binding<Bool>) {
-        self.init(title: title, icon: icon, color: color, status: status, isCompact: isCompact) { EmptyView() }
-    }
 }
 
 #Preview(traits: .fixedLayout(width: 700, height: 320)) {
