@@ -163,7 +163,8 @@ struct SettingsTests {
         #expect(action(0x10) == .focusUp)
         #expect(action(0x90) == nil)  // release
         #expect(action(0x44) == .changeValue(1))
-        #expect(action(0x0F) == .changeValue(-5))
+        #expect(action(0x4F) == .nextPhoto)
+        #expect(action(0x0F) == .previousPhoto)
         #expect(action(0x2A) == .resetValue)
         #expect(action(0x01) == .toggleMode)
         #expect(action(0x02) == .toggleReject)
@@ -259,17 +260,22 @@ final class FakeConnection: LightroomConnection {
     var hasPhoto = true
     var photo = 0.0
     var commands: [LightroomCommand] = []
+    /// The photo that each change was made to.
+    var adjusted: [Double] = []
 
     func connect() async throws {}
     func close() { onClose?() }
     func getValue(_ parameter: String) async throws -> Double? { isGrid ? nil : photo }
-    func adjust(_ parameter: String, by delta: Double) async throws {}
+    func adjust(_ parameter: String, by delta: Double) async throws { adjusted.append(photo) }
 
     func perform(_ command: LightroomCommand) async throws {
         commands.append(command)
         switch command {
-        case .nextPhoto: photo += 1
-        case .previousPhoto: photo -= 1
+        case .nextPhoto, .previousPhoto:
+            Task {
+                try? await Task.sleep(for: .milliseconds(20))
+                photo += command == .nextPhoto ? 1 : -1
+            }
         case .toggleReject: break
         case .showGrid, .showLoupe:
             Task {
@@ -328,12 +334,24 @@ struct ModeTests {
         lightroom.disconnect()
     }
 
-    @Test func photosCannotBeChangedInEditMode() async throws {
+    @Test func changesPhotosInEditModeWithoutMixingValues() async throws {
         let fake = FakeConnection()
         let lightroom = try await connect(fake)
         lightroom.perform(.nextPhoto)
-        try await Task.sleep(for: .milliseconds(50))
-        #expect(fake.commands.isEmpty)
+        lightroom.perform(.nextPhoto)
+        // The old values stay visible, but the sliders must not move yet.
+        #expect(lightroom.mode == .edit)
+        for _ in 0..<15 {
+            lightroom.perform(.changeValue(1))
+            try await Task.sleep(for: .milliseconds(5))
+        }
+        #expect(fake.adjusted.isEmpty)
+
+        try await wait { lightroom.values?["Exposure2012"] == 2 }
+        #expect(fake.commands == [.nextPhoto, .nextPhoto])
+        lightroom.perform(.changeValue(1))
+        try await wait { !fake.adjusted.isEmpty }
+        #expect(fake.adjusted.allSatisfy { $0 == 2 })
         lightroom.disconnect()
     }
 

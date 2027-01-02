@@ -19,7 +19,7 @@ final class Lightroom {
     @ObservationIgnored private var activity: (any NSObjectProtocol)?
     @ObservationIgnored private let syncs = Dictionary(uniqueKeysWithValues: Param.all.map { ($0.id, ParamSync($0)) })
 
-    /// Counts mode switches so that values read before a switch can be dropped.
+    /// Counts switches of the mode or photo so that values read before a switch can be dropped.
     @ObservationIgnored private var generation = 0
     @ObservationIgnored private var isSwitching = false
 
@@ -66,14 +66,10 @@ final class Lightroom {
             run(client) { try await client.perform(command) }
             return
         }
-        generation += 1
-        let generation = generation
-        isSwitching = true
-        // No slider may move until the values of the next photo are known.
-        for sync in syncs.values { sync.invalidate() }
+        let generation = beginSwitching()
         values = [:]
         run(client) {
-            defer { if self.generation == generation { self.isSwitching = false } }
+            defer { self.endSwitching(generation) }
             try await client.perform(command)
             try await self.waitFor(mode, client, generation: generation)
             guard self.client === client, self.generation == generation else { return }
@@ -82,9 +78,23 @@ final class Lightroom {
     }
 
     func selectPhoto(_ command: LightroomCommand) {
-        // In edit mode the sliders would still have the values of the previous photo.
-        guard status == .connected, let client, mode == .grid, !isSwitching else { return }
-        run(client) { try await client.perform(command) }
+        guard status == .connected, let client else { return }
+        if mode == .grid {
+            guard !isSwitching else { return }
+            run(client) { try await client.perform(command) }
+            return
+        }
+        // No slider may move until the values of the next photo are known. Until then the old ones stay visible.
+        let generation = beginSwitching()
+        run(client) {
+            defer { self.endSwitching(generation) }
+            try await client.perform(command)
+            // Lightroom still gives the old values for about 20 ms after it has answered.
+            try await Task.sleep(for: .milliseconds(100))
+            try await self.waitFor(.edit, client, generation: generation)
+            guard self.client === client, self.generation == generation else { return }
+            await self.refresh(client)
+        }
     }
 
     /// Moves the selection to another row of the grid. Brings Lightroom to the front.
@@ -144,6 +154,18 @@ final class Lightroom {
 
     // MARK: Private
 
+    /// Blocks the sliders and drops the readings that are under way. A later call replaces this one.
+    private func beginSwitching() -> Int {
+        generation += 1
+        isSwitching = true
+        for sync in syncs.values { sync.invalidate() }
+        return generation
+    }
+
+    private func endSwitching(_ generation: Int) {
+        if self.generation == generation { isSwitching = false }
+    }
+
     private func run(_ client: any LightroomConnection, _ operation: @escaping () async throws -> Void) {
         Task {
             do {
@@ -163,7 +185,7 @@ final class Lightroom {
         }
     }
 
-    /// Reads all the values. Gives up if the mode is switched in the meantime.
+    /// Reads all the values. Gives up if the mode or photo is switched in the meantime.
     private func refresh(_ client: any LightroomConnection) async {
         let generation = generation
         for param in Param.all {

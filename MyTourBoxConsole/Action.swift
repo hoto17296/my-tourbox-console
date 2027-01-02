@@ -6,8 +6,9 @@ enum Action: Equatable {
     /// Moves the focused slider by this many steps.
     case changeValue(Int)
     case toggleMode, showGrid, showEdit
-    /// Select another photo. These only work in grid mode.
-    case nextPhoto, previousPhoto, photoUp, photoDown
+    case nextPhoto, previousPhoto
+    /// Select the photo above / below. These only work in grid mode.
+    case photoUp, photoDown
     /// Sets or removes the reject flag of the selected photo.
     case toggleReject
 }

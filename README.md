@@ -21,7 +21,7 @@ The sidebar shows the connections to TourBox Elite and Lightroom. The button in 
 - **Edit mode**: a single photo is open in Lightroom, and TourBox moves the sliders.
 - **Grid mode**: Lightroom shows several photos, and TourBox selects one of them.
 
-By default, the button on the left side of TourBox (`side`) switches between the modes. `c1` always goes to grid mode and `c2` always goes to edit mode. In grid mode, the left / right buttons, the knob and the dial select the previous / next photo, and the scroll wheel moves up / down. In both modes, `top` sets or removes the reject flag.
+By default, the button on the left side of TourBox (`side`) switches between the modes. `c1` always goes to grid mode and `c2` always goes to edit mode. In grid mode, the left / right buttons and the knob select the previous / next photo, and the scroll wheel moves up / down. In both modes, the dial selects the previous / next photo, and `top` sets or removes the reject flag.
 
 Moving up / down sends arrow keys to Lightroom, so macOS asks you to allow the app in System Settings > Privacy & Security > Accessibility. If it stops working after you update the app, remove the app from that list and allow it again. Everything else works without this permission.
 
@@ -41,7 +41,8 @@ The TourBox key bindings can be changed in `$XDG_CONFIG_HOME/my-tourbox-console/
 {
   "keyBindings": {
     "up": "focusUp",
-    "dialCw": { "changeValue": 5 },
+    "knobCw": { "changeValue": 1 },
+    "dialCw": "nextPhoto",
     "side": "toggleMode",
     "c1": null,
   },
@@ -62,7 +63,7 @@ Without `gridKeyBindings`, the defaults are used for grid mode. Files created by
 | `{ "changeValue": 5 }` | Move the selected slider by this many steps. Use a negative integer to decrease |
 | `"toggleMode"` | Switch between edit mode and grid mode |
 | `"showGrid"`, `"showEdit"` | Switch to grid mode / edit mode |
-| `"nextPhoto"`, `"previousPhoto"` | Select the next / previous photo (grid mode only) |
+| `"nextPhoto"`, `"previousPhoto"` | Select the next / previous photo |
 | `"photoUp"`, `"photoDown"` | Select the photo above / below (grid mode only). This brings Lightroom to the front |
 | `"toggleReject"` | Set or remove the reject flag of the photo |
 | `null` | Do nothing. Inputs that are not listed also do nothing |

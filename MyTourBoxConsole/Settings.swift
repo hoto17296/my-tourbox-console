@@ -79,7 +79,7 @@ struct Settings: Decodable {
           //   { "changeValue": 5 }: move the selected slider by 5 steps (negative: decrease)
           //   "toggleMode": switch between edit mode and grid mode
           //   "showGrid", "showEdit": switch to grid mode / edit mode
-          //   "nextPhoto", "previousPhoto": select another photo (grid mode only)
+          //   "nextPhoto", "previousPhoto": select another photo
           //   "photoUp", "photoDown": select the photo above / below (grid mode only)
           //   "toggleReject": set or remove the reject flag of the photo
           //
@@ -98,8 +98,8 @@ struct Settings: Decodable {
             "knobCcw": { "changeValue": -1 },
             "knobPress": null,
 
-            "dialCw": { "changeValue": 5 },
-            "dialCcw": { "changeValue": -5 },
+            "dialCw": "nextPhoto",
+            "dialCcw": "previousPhoto",
             "dialPress": null,
 
             "tall": null,
