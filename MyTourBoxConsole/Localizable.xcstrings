@@ -181,6 +181,16 @@
         }
       }
     },
+    "Could not switch to Lightroom" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lightroom に切り替えられませんでした"
+          }
+        }
+      }
+    },
     "Could not connect to Lightroom: %@" : {
       "localizations" : {
         "ja" : {
@@ -307,6 +317,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Lightroom が応答しません (%@)"
+          }
+        }
+      }
+    },
+    "Lightroom is not running" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lightroom が起動していません"
           }
         }
       }
@@ -460,6 +480,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "色かぶり補正"
+          }
+        }
+      }
+    },
+    "To move up and down in the grid, allow this app in System Settings > Privacy & Security > Accessibility." : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "一覧で上下に移動するには、「システム設定 > プライバシーとセキュリティ > アクセシビリティ」でこのアプリを許可してください。"
           }
         }
       }

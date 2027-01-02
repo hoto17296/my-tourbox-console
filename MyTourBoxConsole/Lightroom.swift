@@ -23,6 +23,10 @@ final class Lightroom {
     @ObservationIgnored private var generation = 0
     @ObservationIgnored private var isSwitching = false
 
+    @ObservationIgnored var pressArrow: (LightroomKeys.Arrow) async throws -> Void = LightroomKeys().press
+    /// Arrow keys that are still to be sent, so that they are sent one after another.
+    @ObservationIgnored private var arrows: [LightroomKeys.Arrow] = []
+
     init(previewValues: [String: Double]? = nil) {
         guard let previewValues else { return }
         values = previewValues
@@ -81,6 +85,22 @@ final class Lightroom {
         // In edit mode the sliders would still have the values of the previous photo.
         guard status == .connected, let client, mode == .grid, !isSwitching else { return }
         run(client) { try await client.perform(command) }
+    }
+
+    /// Moves the selection to another row of the grid. Brings Lightroom to the front.
+    func movePhoto(_ arrow: LightroomKeys.Arrow) {
+        guard status == .connected, let client, mode == .grid, !isSwitching else { return }
+        arrows.append(arrow)
+        guard arrows.count == 1 else { return }
+        run(client) {
+            defer { self.arrows.removeAll() }
+            while let next = self.arrows.first, self.client === client, self.mode == .grid, !self.isSwitching {
+                try await self.pressArrow(next)
+                self.arrows.removeFirst()
+            }
+            // It works now, so an earlier message about the permission is out of date.
+            if self.error == LightroomKeys.NotAllowed().errorDescription { self.error = nil }
+        }
     }
 
     func toggleReject() {

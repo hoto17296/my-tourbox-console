@@ -181,6 +181,8 @@ struct SettingsTests {
         #expect(action(0x23) == .showEdit)
         #expect(action(0x12) == .previousPhoto)
         #expect(action(0x44) == .nextPhoto)
+        #expect(action(0x49) == .photoUp)
+        #expect(action(0x09) == .photoDown)
         #expect(action(0x2A) == nil)
     }
 
@@ -332,6 +334,38 @@ struct ModeTests {
         lightroom.perform(.nextPhoto)
         try await Task.sleep(for: .milliseconds(50))
         #expect(fake.commands.isEmpty)
+        lightroom.disconnect()
+    }
+
+    @Test func movesUpAndDownOnlyInGrid() async throws {
+        let fake = FakeConnection()
+        let lightroom = try await connect(fake)
+        var pressed: [LightroomKeys.Arrow] = []
+        lightroom.pressArrow = {
+            try await Task.sleep(for: .milliseconds(5))
+            pressed.append($0)
+        }
+        lightroom.perform(.photoDown)
+        try await Task.sleep(for: .milliseconds(30))
+        #expect(pressed.isEmpty)
+
+        fake.isGrid = true
+        try await wait { lightroom.mode == .grid }
+        for action in [Action.photoDown, .photoDown, .photoUp] { lightroom.perform(action) }
+        try await wait { pressed == [.down, .down, .up] }
+        lightroom.disconnect()
+    }
+
+    @Test func explainsMissingPermissionUntilItWorks() async throws {
+        let fake = FakeConnection()
+        fake.isGrid = true
+        let lightroom = try await connect(fake)
+        lightroom.pressArrow = { _ in throw LightroomKeys.NotAllowed() }
+        lightroom.perform(.photoDown)
+        try await wait { lightroom.error != nil }
+        lightroom.pressArrow = { _ in }
+        lightroom.perform(.photoDown)
+        try await wait { lightroom.error == nil }
         lightroom.disconnect()
     }
 

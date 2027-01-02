@@ -80,6 +80,7 @@ struct Settings: Decodable {
           //   "toggleMode": switch between edit mode and grid mode
           //   "showGrid", "showEdit": switch to grid mode / edit mode
           //   "nextPhoto", "previousPhoto": select another photo (grid mode only)
+          //   "photoUp", "photoDown": select the photo above / below (grid mode only)
           //   "toggleReject": set or remove the reject flag of the photo
           //
           // The "TourBox Input Monitor" window shows the name of each input.
@@ -118,8 +119,8 @@ struct Settings: Decodable {
             "left": "previousPhoto",
             "right": "nextPhoto",
 
-            "scrollUp": null,
-            "scrollDown": null,
+            "scrollUp": "photoUp",
+            "scrollDown": "photoDown",
             "scrollPress": null,
 
             "knobCw": "nextPhoto",
