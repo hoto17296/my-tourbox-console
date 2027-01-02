@@ -187,35 +187,67 @@ struct SettingsTests {
         #expect(action(0x2A) == nil)
     }
 
-    @Test func gridBindingsAreOptional() throws {
-        let c1 = TourBoxEvent(code: 0x22)
-        let old = try parse("{ keyBindings: { c1: null } }")
-        #expect(old.action(for: c1, in: .edit) == nil)
-        #expect(old.action(for: c1, in: .grid) == .showGrid)
-        let new = try parse("{ keyBindings: {}, gridKeyBindings: { c1: 'nextPhoto' } }")
-        #expect(new.action(for: c1, in: .grid) == .nextPhoto)
-        #expect(new.action(for: TourBoxEvent(code: 0x01), in: .grid) == nil)
+    @Test func modesTakePrecedenceOverDefault() throws {
+        let settings = try parse("""
+            { bindings: {
+                default: { c1: 'mode.grid', c2: 'mode.edit', tour: 'mode.toggle' },
+                edit: { c1: 'value.reset', c2: null },
+            } }
+            """)
+        let action = { settings.action(for: TourBoxEvent(code: $0), in: $1) }
+        #expect(action(0x22, .edit) == .resetValue)
+        #expect(action(0x22, .grid) == .showGrid)
+        #expect(action(0x23, .edit) == nil)  // null turns the default off
+        #expect(action(0x23, .grid) == .showEdit)
+        #expect(action(0x2A, .edit) == .toggleMode)
+        #expect(action(0x10, .edit) == nil)  // not listed
     }
 
-    @Test func defaultFileListsEveryInput() {
+    @Test func defaultSectionListsEveryInput() {
+        let section = Settings.defaultFile.components(separatedBy: "\"edit\": {")[0]
         for input in TourBoxInput.allCases {
-            // Once for each mode.
-            #expect(Settings.defaultFile.components(separatedBy: "\"\(input.rawValue)\":").count == 3)
+            #expect(section.contains("\"\(input.rawValue)\":"))
+        }
+    }
+
+    /// The names are part of the file format, so they must not change by accident.
+    @Test func inputNames() {
+        #expect(TourBoxInput.allCases.map(\.rawValue) == [
+            "dpad.up", "dpad.down", "dpad.left", "dpad.right", "scroll.up", "scroll.down", "scroll.press",
+            "knob.right", "knob.left", "knob.press", "dial.right", "dial.left", "dial.press",
+            "tall", "short", "top", "side", "c1", "c2", "tour",
+        ])
+        #expect(TourBoxEvent(code: 0x44).name == "knob.right")
+    }
+
+    @Test func actionNames() throws {
+        let expected: [(String, Action)] = [
+            ("'focus.up'", .focusUp), ("'focus.down'", .focusDown), ("'focus.left'", .focusLeft),
+            ("'focus.right'", .focusRight), ("{ 'value.change': -5 }", .changeValue(-5)), ("'value.reset'", .resetValue),
+            ("'mode.toggle'", .toggleMode), ("'mode.edit'", .showEdit), ("'mode.grid'", .showGrid),
+            ("'photo.prev'", .previousPhoto), ("'photo.next'", .nextPhoto), ("'photo.up'", .photoUp),
+            ("'photo.down'", .photoDown), ("'flag.toggleReject'", .toggleReject),
+        ]
+        for (name, action) in expected {
+            let settings = try parse("{ bindings: { default: { c1: \(name) } } }")
+            #expect(settings.action(for: TourBoxEvent(code: 0x22), in: .edit) == action)
         }
     }
 
     @Test func readsJSON5() throws {
-        let settings = try parse("{ /* comment */ keyBindings: { c1: 'focusLeft', }, } // end")
+        let settings = try parse("{ /* comment */ bindings: { edit: { c1: 'focus.left', }, }, } // end")
         #expect(settings.action(for: TourBoxEvent(code: 0x22), in: .edit) == .focusLeft)
-        #expect(settings.action(for: TourBoxEvent(code: 0x10), in: .edit) == nil)
+        #expect(settings.action(for: TourBoxEvent(code: 0x22), in: .grid) == nil)
     }
 
     @Test func explainsMistakes() throws {
-        #expect(try #require(errorDetail(#"{ "keyBindings": { "foo": null } }"#)).contains("foo"))
-        let action = try #require(errorDetail(#"{ "keyBindings": { "c1": "jump" } }"#))
-        #expect(action.contains("c1") && action.contains("jump"))
-        #expect(try #require(errorDetail(#"{ "keyBindings": { "c1": { "changeValue": "x" } } }"#)).contains("c1.changeValue"))
-        #expect(try #require(errorDetail("{\n  \"keyBindings\": {\n    \"c1\" null\n  }\n}")).contains("line 3"))
+        #expect(try #require(errorDetail(#"{ "bindings": { "edit": { "foo": null } } }"#)).contains("foo"))
+        #expect(try #require(errorDetail(#"{ "bindings": { "gird": {} } }"#)).contains("gird"))
+        #expect(try #require(errorDetail(#"{ "keyBindings": {} }"#)).contains("bindings"))
+        let action = try #require(errorDetail(#"{ "bindings": { "edit": { "c1": "jump" } } }"#))
+        #expect(action.contains("edit > c1") && action.contains("jump"))
+        #expect(try #require(errorDetail(#"{ "bindings": { "edit": { "c1": { "value.change": "x" } } } }"#)).contains("edit > c1 > value.change"))
+        #expect(try #require(errorDetail("{\n  \"bindings\": {\n    \"edit\" null\n  }\n}")).contains("line 3"))
     }
 
     @Test func fileLocation() {
@@ -235,7 +267,7 @@ struct SettingsTests {
         _ = try Settings.load(from: url)
         #expect(try String(contentsOf: url, encoding: .utf8) == Settings.defaultFile)
 
-        for text in [#"{ "keyBindings": { "c1": "focusUp" } }"#, "broken"] {
+        for text in [#"{ "bindings": { "edit": { "c1": "focus.up" } } }"#, "broken"] {
             try Data(text.utf8).write(to: url)
             _ = try? Settings.load(from: url)
             #expect(try String(contentsOf: url, encoding: .utf8) == text)

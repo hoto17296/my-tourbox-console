@@ -2,37 +2,37 @@ import Foundation
 
 /// User settings, read from a JSON5 file.
 struct Settings: Decodable {
-    private let keyBindings: [TourBoxInput: Action]
-    private let gridKeyBindings: [TourBoxInput: Action]
+    /// "default" applies in every mode. The bindings of a mode take precedence, including null.
+    private enum Section: String { case `default`, edit, grid }
+
+    private let bindings: [Section: [TourBoxInput: Action?]]
 
     func action(for event: TourBoxEvent, in mode: Lightroom.Mode) -> Action? {
         guard !event.isRelease, let input = event.input else { return nil }
-        return (mode == .grid ? gridKeyBindings : keyBindings)[input]
+        let section: Section = mode == .grid ? .grid : .edit
+        return (bindings[section]?[input] ?? bindings[.default]?[input]) ?? nil
     }
 
-    private enum CodingKeys: CodingKey { case keyBindings, gridKeyBindings }
+    private enum CodingKeys: CodingKey { case bindings }
 
     init(from decoder: any Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
-        keyBindings = try Self.bindings(in: container, forKey: .keyBindings)
-        // Files created by older versions do not have this key.
-        gridKeyBindings = container.contains(.gridKeyBindings)
-            ? try Self.bindings(in: container, forKey: .gridKeyBindings)
-            : Self.default.gridKeyBindings
-    }
-
-    private static func bindings(
-        in container: KeyedDecodingContainer<CodingKeys>, forKey key: CodingKeys
-    ) throws -> [TourBoxInput: Action] {
-        var bindings: [TourBoxInput: Action] = [:]
-        for (name, action) in try container.decode([String: Action?].self, forKey: key) {
-            guard let input = TourBoxInput(rawValue: name) else {
-                throw DecodingError.dataCorruptedError(
-                    forKey: key, in: container, debugDescription: "Unknown TourBox input \"\(name)\"")
-            }
-            bindings[input] = action
+        func unknown(_ message: String) -> DecodingError {
+            .dataCorruptedError(forKey: .bindings, in: container, debugDescription: message)
         }
-        return bindings
+        var bindings: [Section: [TourBoxInput: Action?]] = [:]
+        for (sectionName, actions) in try container.decode([String: [String: Action?]].self, forKey: .bindings) {
+            guard let section = Section(rawValue: sectionName) else { throw unknown("Unknown mode \"\(sectionName)\"") }
+            bindings[section] = [:]
+            for (name, action) in actions {
+                guard let input = TourBoxInput(rawValue: name) else {
+                    throw unknown("Unknown TourBox input \"\(name)\" in \"\(sectionName)\"")
+                }
+                // Assigning nil with a subscript would remove the key.
+                bindings[section]!.updateValue(action, forKey: input)
+            }
+        }
+        self.bindings = bindings
     }
 
     init(json5 data: Data) throws {
@@ -71,74 +71,79 @@ struct Settings: Decodable {
         // The format is JSON5, so comments and trailing commas are allowed.
         // Restart the app to apply changes.
         {
-          // What each TourBox input does in edit mode. null means nothing.
+          // What each TourBox input does. null means nothing.
+          //
+          //   "default": in every mode
+          //   "edit":    only in edit mode, where sliders are moved
+          //   "grid":    only in grid mode, where a photo is selected
+          //
+          // "edit" and "grid" take precedence over "default".
           //
           // Actions:
-          //   "focusUp", "focusDown", "focusLeft", "focusRight": select another slider
-          //   "resetValue": reset the selected slider to its default
-          //   { "changeValue": 5 }: move the selected slider by 5 steps (negative: decrease)
-          //   "toggleMode": switch between edit mode and grid mode
-          //   "showGrid", "showEdit": switch to grid mode / edit mode
-          //   "nextPhoto", "previousPhoto": select another photo
-          //   "photoUp", "photoDown": select the photo above / below (grid mode only)
-          //   "toggleReject": set or remove the reject flag of the photo
+          //   "focus.up", "focus.down", "focus.left", "focus.right": select another slider
+          //   "value.reset": reset the selected slider to its default
+          //   { "value.change": 5 }: move the selected slider by 5 steps (negative: decrease)
+          //   "mode.toggle": switch between edit mode and grid mode
+          //   "mode.edit", "mode.grid": switch to edit mode / grid mode
+          //   "photo.prev", "photo.next": select the previous / next photo
+          //   "photo.up", "photo.down": select the photo above / below (grid mode only)
+          //   "flag.toggleReject": set or remove the reject flag of the photo
           //
           // The "TourBox Input Monitor" window shows the name of each input.
-          "keyBindings": {
-            "up": "focusUp",
-            "down": "focusDown",
-            "left": "focusLeft",
-            "right": "focusRight",
+          "bindings": {
+            "default": {
+              "dpad.up": null,
+              "dpad.down": null,
+              "dpad.left": null,
+              "dpad.right": null,
 
-            "scrollUp": "focusUp",
-            "scrollDown": "focusDown",
-            "scrollPress": null,
+              "scroll.up": null,
+              "scroll.down": null,
+              "scroll.press": null,
 
-            "knobCw": { "changeValue": 1 },
-            "knobCcw": { "changeValue": -1 },
-            "knobPress": null,
+              "knob.right": null,
+              "knob.left": null,
+              "knob.press": null,
 
-            "dialCw": "nextPhoto",
-            "dialCcw": "previousPhoto",
-            "dialPress": null,
+              "dial.right": "photo.next",
+              "dial.left": "photo.prev",
+              "dial.press": null,
 
-            "tall": null,
-            "short": null,
-            "top": "toggleReject",
-            "side": "toggleMode",
+              "tall": null,
+              "short": null,
+              "top": "flag.toggleReject",
+              "side": "mode.toggle",
 
-            "c1": "showGrid",
-            "c2": "showEdit",
-            "tour": "resetValue",
-          },
+              "c1": "mode.grid",
+              "c2": "mode.edit",
+              "tour": null,
+            },
 
-          // The same for grid mode, where a photo is selected.
-          "gridKeyBindings": {
-            "up": null,
-            "down": null,
-            "left": "previousPhoto",
-            "right": "nextPhoto",
+            "edit": {
+              "dpad.up": "focus.up",
+              "dpad.down": "focus.down",
+              "dpad.left": "focus.left",
+              "dpad.right": "focus.right",
 
-            "scrollUp": "photoUp",
-            "scrollDown": "photoDown",
-            "scrollPress": null,
+              "scroll.up": "focus.up",
+              "scroll.down": "focus.down",
 
-            "knobCw": "nextPhoto",
-            "knobCcw": "previousPhoto",
-            "knobPress": null,
+              "knob.right": { "value.change": 1 },
+              "knob.left": { "value.change": -1 },
 
-            "dialCw": "nextPhoto",
-            "dialCcw": "previousPhoto",
-            "dialPress": null,
+              "tour": "value.reset",
+            },
 
-            "tall": null,
-            "short": null,
-            "top": "toggleReject",
-            "side": "toggleMode",
+            "grid": {
+              "dpad.left": "photo.prev",
+              "dpad.right": "photo.next",
 
-            "c1": "showGrid",
-            "c2": "showEdit",
-            "tour": null,
+              "scroll.up": "photo.up",
+              "scroll.down": "photo.down",
+
+              "knob.right": "photo.next",
+              "knob.left": "photo.prev",
+            },
           },
         }
 
@@ -153,7 +158,7 @@ extension DecodingError {
              .dataCorrupted(let context): context
         @unknown default: DecodingError.Context(codingPath: [], debugDescription: localizedDescription)
         }
-        let path = context.codingPath.map(\.stringValue).joined(separator: ".")
+        let path = context.codingPath.map(\.stringValue).joined(separator: " > ")  // names contain dots
         let cause = (context.underlyingError as NSError?)?.userInfo[NSDebugDescriptionErrorKey] as? String
         return [path, cause ?? context.debugDescription].filter { !$0.isEmpty }.joined(separator: ": ")
     }

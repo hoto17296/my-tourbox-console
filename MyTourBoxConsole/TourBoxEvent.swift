@@ -2,10 +2,10 @@ import Foundation
 
 /// The TourBox controls. Raw values are the key names in settings.json.
 enum TourBoxInput: String, CaseIterable {
-    case up, down, left, right
-    case scrollUp, scrollDown, scrollPress
-    case knobCw, knobCcw, knobPress
-    case dialCw, dialCcw, dialPress
+    case up = "dpad.up", down = "dpad.down", left = "dpad.left", right = "dpad.right"
+    case scrollUp = "scroll.up", scrollDown = "scroll.down", scrollPress = "scroll.press"
+    case knobRight = "knob.right", knobLeft = "knob.left", knobPress = "knob.press"
+    case dialRight = "dial.right", dialLeft = "dial.left", dialPress = "dial.press"
     case tall, short, top, side
     case c1, c2, tour
 
@@ -18,11 +18,11 @@ enum TourBoxInput: String, CaseIterable {
         case .scrollUp: 0x49
         case .scrollDown: 0x09
         case .scrollPress: 0x0A
-        case .knobCw: 0x44
-        case .knobCcw: 0x04
+        case .knobRight: 0x44
+        case .knobLeft: 0x04
         case .knobPress: 0x37
-        case .dialCw: 0x4F
-        case .dialCcw: 0x0F
+        case .dialRight: 0x4F
+        case .dialLeft: 0x0F
         case .dialPress: 0x38
         case .tall: 0x00
         case .short: 0x03

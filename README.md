@@ -11,6 +11,8 @@ Requires macOS 27 or later on a Mac with Apple silicon.
 2. Download the zip file from [Releases](https://github.com/hoto17296/my-tourbox-console/releases), open it, and move the app to the Applications folder.
 3. Open the app. macOS blocks it the first time because it is not notarized by Apple. Go to System Settings > Privacy & Security, and click "Open Anyway".
 4. Allow Bluetooth access when asked. macOS may ask again after you update the app.
+5. In Lightroom, turn on "Enable external controllers" under Preferences > Interface.
+6. Click "Connect" under Lightroom in the sidebar of the app, then click "Pair" in Lightroom.
 
 ## Sidebar
 
@@ -21,7 +23,19 @@ The sidebar shows the connections to TourBox Elite and Lightroom. The button in 
 - **Edit mode**: a single photo is open in Lightroom, and TourBox moves the sliders.
 - **Grid mode**: Lightroom shows several photos, and TourBox selects one of them.
 
-By default, the button on the left side of TourBox (`side`) switches between the modes. `c1` always goes to grid mode and `c2` always goes to edit mode. In grid mode, the left / right buttons and the knob select the previous / next photo, and the scroll wheel moves up / down. In both modes, the dial selects the previous / next photo, and `top` sets or removes the reject flag.
+The default key bindings are:
+
+| TourBox | Edit mode | Grid mode |
+|---|---|---|
+| D-pad up / down | Select another slider | - |
+| D-pad left / right | Select a slider in another column | Previous / next photo |
+| Scroll | Select another slider | Photo above / below |
+| Knob | Change the value | Previous / next photo |
+| Dial | Previous / next photo | Previous / next photo |
+| Side | Go to grid mode | Go to edit mode |
+| C1 / C2 | Go to grid mode / edit mode | Go to grid mode / edit mode |
+| Top | Set or remove the reject flag | Set or remove the reject flag |
+| Tour | Reset the value | - |
 
 Moving up / down sends arrow keys to Lightroom, so macOS asks you to allow the app in System Settings > Privacy & Security > Accessibility. If it stops working after you update the app, remove the app from that list and allow it again. Everything else works without this permission.
 
@@ -35,42 +49,60 @@ The TourBox key bindings can be changed in `$XDG_CONFIG_HOME/my-tourbox-console/
 - Restart the app to apply changes.
 - Apps opened from Finder or the Dock do not see variables set in your shell's startup files.
 
-`keyBindings` maps each TourBox input to an action in edit mode, and `gridKeyBindings` does the same in grid mode:
+`bindings` maps each TourBox input to an action:
 
 ```json5
 {
-  "keyBindings": {
-    "up": "focusUp",
-    "knobCw": { "changeValue": 1 },
-    "dialCw": "nextPhoto",
-    "side": "toggleMode",
-    "c1": null,
-  },
-  "gridKeyBindings": {
-    "knobCw": "nextPhoto",
-    "side": "toggleMode",
+  "bindings": {
+    // In every mode
+    "default": {
+      "dial.right": "photo.next",
+      "side": "mode.toggle",
+      "top": "flag.toggleReject",
+    },
+    // Only in edit mode
+    "edit": {
+      "knob.right": { "value.change": 1 },
+      "top": null,
+    },
+    // Only in grid mode
+    "grid": {
+      "knob.right": "photo.next",
+    },
   },
 }
 ```
 
-Without `gridKeyBindings`, the defaults are used for grid mode. Files created by version 0.1 set `side`, `c1` and `c2` to `null` in `keyBindings`. To switch modes from edit mode, change them to `"toggleMode"`, `"showGrid"` and `"showEdit"`.
+- `edit` and `grid` take precedence over `default`. In this example, `top` does nothing in edit mode.
+- Each of the three blocks can be left out. Inputs that are not listed do nothing.
+- If the file has a mistake, the app shows an error and uses the default key bindings.
+
+Version 0.2 and older used a different format (`keyBindings`) and other names, which are no longer read. To start again with the defaults, delete the file and restart the app.
+
+| Input | Names |
+|---|---|
+| D-pad | `dpad.up`, `dpad.down`, `dpad.left`, `dpad.right` |
+| Scroll | `scroll.up`, `scroll.down`, `scroll.press` |
+| Knob | `knob.right`, `knob.left`, `knob.press` |
+| Dial | `dial.right`, `dial.left`, `dial.press` |
+| Buttons | `tall`, `short`, `top`, `side`, `c1`, `c2`, `tour` |
+
+To find the name of an input, open Window > TourBox Input Monitor and press it.
 
 | Action | Effect |
 |---|---|
-| `"focusUp"`, `"focusDown"` | Select the previous / next slider |
-| `"focusLeft"`, `"focusRight"` | Select the slider in the column to the left / right |
-| `"resetValue"` | Reset the selected slider to its default (Temp has no default, so it does not change) |
-| `{ "changeValue": 5 }` | Move the selected slider by this many steps. Use a negative integer to decrease |
-| `"toggleMode"` | Switch between edit mode and grid mode |
-| `"showGrid"`, `"showEdit"` | Switch to grid mode / edit mode |
-| `"nextPhoto"`, `"previousPhoto"` | Select the next / previous photo |
-| `"photoUp"`, `"photoDown"` | Select the photo above / below (grid mode only). This brings Lightroom to the front |
-| `"toggleReject"` | Set or remove the reject flag of the photo |
-| `null` | Do nothing. Inputs that are not listed also do nothing |
+| `"focus.up"`, `"focus.down"` | Select the previous / next slider |
+| `"focus.left"`, `"focus.right"` | Select the slider in the column to the left / right |
+| `"value.reset"` | Reset the selected slider to its default (Temp has no default, so it does not change) |
+| `{ "value.change": 5 }` | Move the selected slider by this many steps. Use a negative integer to decrease |
+| `"mode.toggle"` | Switch between edit mode and grid mode |
+| `"mode.edit"`, `"mode.grid"` | Switch to edit mode / grid mode |
+| `"photo.prev"`, `"photo.next"` | Select the previous / next photo |
+| `"photo.up"`, `"photo.down"` | Select the photo above / below (grid mode only). This brings Lightroom to the front |
+| `"flag.toggleReject"` | Set or remove the reject flag of the photo |
+| `null` | Do nothing |
 
 One step is 0.05 for Exposure, 50 K for Temp (less below 2,000 K, more above 7,900 K), 0.1 for Straighten, and 1 for the others.
-
-The file created by the app lists all the inputs. To find the name of an input, open Window > TourBox Input Monitor and press it.
 
 ## Development
 

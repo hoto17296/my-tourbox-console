@@ -1,5 +1,5 @@
 /// What a TourBox input does. In settings.json, an action is either a name
-/// such as "focusUp" or an object such as { "changeValue": 5 }.
+/// such as "focus.up" or an object such as { "value.change": 5 }.
 enum Action: Equatable {
     case focusUp, focusDown, focusLeft, focusRight
     case resetValue
@@ -15,15 +15,14 @@ enum Action: Equatable {
 
 extension Action: Decodable {
     private static let named: [String: Action] = [
-        "focusUp": .focusUp, "focusDown": .focusDown, "focusLeft": .focusLeft, "focusRight": .focusRight,
-        "resetValue": .resetValue,
-        "toggleMode": .toggleMode, "showGrid": .showGrid, "showEdit": .showEdit,
-        "nextPhoto": .nextPhoto, "previousPhoto": .previousPhoto,
-        "photoUp": .photoUp, "photoDown": .photoDown,
-        "toggleReject": .toggleReject,
+        "focus.up": .focusUp, "focus.down": .focusDown, "focus.left": .focusLeft, "focus.right": .focusRight,
+        "value.reset": .resetValue,
+        "mode.toggle": .toggleMode, "mode.edit": .showEdit, "mode.grid": .showGrid,
+        "photo.prev": .previousPhoto, "photo.next": .nextPhoto, "photo.up": .photoUp, "photo.down": .photoDown,
+        "flag.toggleReject": .toggleReject,
     ]
 
-    private enum CodingKeys: CodingKey { case changeValue }
+    private enum CodingKeys: String, CodingKey { case changeValue = "value.change" }
 
     init(from decoder: any Decoder) throws {
         if let container = try? decoder.singleValueContainer(), let name = try? container.decode(String.self) {
