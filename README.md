@@ -38,8 +38,10 @@ The default key bindings are:
 | C1 / C2 | Go to grid mode / edit mode | Go to grid mode / edit mode |
 | Top | Set or remove the reject flag | Set or remove the reject flag |
 | Tour | Reset the value | - |
+| Tall | Show or hide the filmstrip | - |
+| Short | Show or hide the original photo | - |
 
-Moving up / down sends arrow keys to Lightroom, so macOS asks you to allow the app in System Settings > Privacy & Security > Accessibility. If it stops working after you update the app, remove the app from that list and allow it again. Everything else works without this permission.
+Moving up / down in the grid, the filmstrip and the original photo are not part of the Lightroom API. The app uses arrow keys and the menu of Lightroom for them, so macOS asks you to allow the app in System Settings > Privacy & Security > Accessibility. If it stops working after you update the app, remove the app from that list and allow it again. Everything else works without this permission.
 
 The app also follows when you switch the view in Lightroom, after about a second.
 
@@ -117,6 +119,8 @@ To find the name of an input, open Window > TourBox Input Monitor and press it.
 | `"photo.prev"`, `"photo.next"` | Select the previous / next photo |
 | `"photo.up"`, `"photo.down"` | Select the photo above / below (grid mode only). This brings Lightroom to the front |
 | `"flag.toggleReject"` | Set or remove the reject flag of the photo |
+| `"view.toggleFilmstrip"` | Show or hide the filmstrip (edit mode only) |
+| `"view.toggleOriginal"` | Show or hide the original photo (edit mode only) |
 | `null` | Do nothing |
 
 One step is 0.05 for Exposure, 50 K for Temp (less below 2,000 K, more above 7,900 K), 0.1 for Straighten, and 1 for the others.

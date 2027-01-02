@@ -170,7 +170,9 @@ struct SettingsTests {
         #expect(action(0x02) == .toggleReject)
         #expect(action(0x22) == .showGrid)
         #expect(action(0x23) == .showEdit)
-        #expect(action(0x00) == nil)  // null
+        #expect(action(0x00) == .toggleFilmstrip)
+        #expect(action(0x03) == .toggleOriginal)
+        #expect(action(0x0A) == nil)  // null
         #expect(action(0x7F) == nil)  // unknown code
     }
 
@@ -227,6 +229,7 @@ struct SettingsTests {
             ("'mode.toggle'", .toggleMode), ("'mode.edit'", .showEdit), ("'mode.grid'", .showGrid),
             ("'photo.prev'", .previousPhoto), ("'photo.next'", .nextPhoto), ("'photo.up'", .photoUp),
             ("'photo.down'", .photoDown), ("'flag.toggleReject'", .toggleReject),
+            ("'view.toggleFilmstrip'", .toggleFilmstrip), ("'view.toggleOriginal'", .toggleOriginal),
         ]
         for (name, action) in expected {
             let settings = try parse("{ bindings: { default: { 'c1.click': \(name) } } }")
@@ -445,6 +448,23 @@ struct ModeTests {
         try await wait { lightroom.mode == .grid }
         for action in [Action.photoDown, .photoDown, .photoUp] { lightroom.perform(action) }
         try await wait { pressed == [.down, .down, .up] }
+        lightroom.disconnect()
+    }
+
+    @Test func choosesMenuItemsOnlyInEditMode() async throws {
+        let fake = FakeConnection()
+        let lightroom = try await connect(fake)
+        var chosen: [LightroomKeys.MenuItem] = []
+        lightroom.chooseMenuItem = { chosen.append($0) }
+        lightroom.perform(.toggleFilmstrip)
+        lightroom.perform(.toggleOriginal)
+        try await wait { chosen == [.filmstrip, .original] }
+
+        fake.isGrid = true
+        try await wait { lightroom.mode == .grid }
+        lightroom.perform(.toggleFilmstrip)
+        try await Task.sleep(for: .milliseconds(30))
+        #expect(chosen.count == 2)
         lightroom.disconnect()
     }
 

@@ -125,6 +125,8 @@ struct Settings: Decodable {
           //   "photo.prev", "photo.next": select the previous / next photo
           //   "photo.up", "photo.down": select the photo above / below (grid mode only)
           //   "flag.toggleReject": set or remove the reject flag of the photo
+          //   "view.toggleFilmstrip": show or hide the filmstrip (edit mode only)
+          //   "view.toggleOriginal": show or hide the original photo (edit mode only)
           //
           // The "TourBox Input Monitor" window shows the name of each input.
           "bindings": {
@@ -168,6 +170,8 @@ struct Settings: Decodable {
               "knob.right": { "value.change": 1 },
               "knob.left": { "value.change": -1 },
 
+              "tall.click": "view.toggleFilmstrip",
+              "short.click": "view.toggleOriginal",
               "tour.click": "value.reset",
             },
 

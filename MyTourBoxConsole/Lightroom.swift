@@ -23,11 +23,15 @@ final class Lightroom {
     @ObservationIgnored private var generation = 0
     @ObservationIgnored private var isSwitching = false
 
-    @ObservationIgnored var pressArrow: (LightroomKeys.Arrow) async throws -> Void = LightroomKeys().press
+    @ObservationIgnored var pressArrow: (LightroomKeys.Arrow) async throws -> Void
+    @ObservationIgnored var chooseMenuItem: (LightroomKeys.MenuItem) throws -> Void
     /// Arrow keys that are still to be sent, so that they are sent one after another.
     @ObservationIgnored private var arrows: [LightroomKeys.Arrow] = []
 
     init(previewValues: [String: Double]? = nil) {
+        let keys = LightroomKeys()
+        pressArrow = keys.press
+        chooseMenuItem = keys.choose
         guard let previewValues else { return }
         values = previewValues
         status = .connected
@@ -108,8 +112,16 @@ final class Lightroom {
                 try await self.pressArrow(next)
                 self.arrows.removeFirst()
             }
-            // It works now, so an earlier message about the permission is out of date.
-            if self.error == LightroomKeys.NotAllowed().errorDescription { self.error = nil }
+            self.clearPermissionError()
+        }
+    }
+
+    /// Chooses an item of Lightroom's View menu that concerns the open photo.
+    func choose(_ item: LightroomKeys.MenuItem) {
+        guard status == .connected, let client, mode == .edit else { return }
+        run(client) {
+            try self.chooseMenuItem(item)
+            self.clearPermissionError()
         }
     }
 
@@ -153,6 +165,11 @@ final class Lightroom {
     }
 
     // MARK: Private
+
+    /// An action that needs the permission has worked, so an earlier message about it is out of date.
+    private func clearPermissionError() {
+        if error == LightroomKeys.NotAllowed().errorDescription { error = nil }
+    }
 
     /// Blocks the sliders and drops the readings that are under way. A later call replaces this one.
     private func beginSwitching() -> Int {

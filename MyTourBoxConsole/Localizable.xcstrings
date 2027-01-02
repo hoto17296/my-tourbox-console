@@ -241,6 +241,16 @@
         }
       }
     },
+    "Could not use the menu of Lightroom" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lightroom のメニューを操作できませんでした"
+          }
+        }
+      }
+    },
     "Dehaze" : {
       "localizations" : {
         "ja" : {
@@ -694,6 +704,26 @@
         }
       }
     },
+    "Show or hide the filmstrip" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "フィルムストリップを表示 / 非表示"
+          }
+        }
+      }
+    },
+    "Show or hide the original photo" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "元画像を表示 / 非表示"
+          }
+        }
+      }
+    },
     "Shrink Sidebar" : {
       "localizations" : {
         "ja" : {
@@ -814,12 +844,12 @@
         }
       }
     },
-    "To move up and down in the grid, allow this app in System Settings > Privacy & Security > Accessibility." : {
+    "To use this action, allow this app in System Settings > Privacy & Security > Accessibility." : {
       "localizations" : {
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "一覧で上下に移動するには、「システム設定 > プライバシーとセキュリティ > アクセシビリティ」でこのアプリを許可してください。"
+            "value" : "この操作を使うには、「システム設定 > プライバシーとセキュリティ > アクセシビリティ」でこのアプリを許可してください。"
           }
         }
       }

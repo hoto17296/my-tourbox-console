@@ -143,6 +143,8 @@ extension Action {
         case .photoUp: "Select the photo above"
         case .photoDown: "Select the photo below"
         case .toggleReject: "Set or remove the reject flag"
+        case .toggleFilmstrip: "Show or hide the filmstrip"
+        case .toggleOriginal: "Show or hide the original photo"
         }
     }
 }

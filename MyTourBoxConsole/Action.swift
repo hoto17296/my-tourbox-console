@@ -11,6 +11,8 @@ enum Action: Equatable {
     case photoUp, photoDown
     /// Sets or removes the reject flag of the selected photo.
     case toggleReject
+    /// Show or hide the filmstrip / the original photo. These only work in edit mode.
+    case toggleFilmstrip, toggleOriginal
 }
 
 extension Action: Decodable {
@@ -20,6 +22,7 @@ extension Action: Decodable {
         "mode.toggle": .toggleMode, "mode.edit": .showEdit, "mode.grid": .showGrid,
         "photo.prev": .previousPhoto, "photo.next": .nextPhoto, "photo.up": .photoUp, "photo.down": .photoDown,
         "flag.toggleReject": .toggleReject,
+        "view.toggleFilmstrip": .toggleFilmstrip, "view.toggleOriginal": .toggleOriginal,
     ]
 
     private enum CodingKeys: String, CodingKey { case changeValue = "value.change" }
@@ -54,6 +57,8 @@ extension Lightroom {
         case .photoUp: movePhoto(.up)
         case .photoDown: movePhoto(.down)
         case .toggleReject: toggleReject()
+        case .toggleFilmstrip: choose(.filmstrip)
+        case .toggleOriginal: choose(.original)
         }
     }
 }
